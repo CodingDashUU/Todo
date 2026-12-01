@@ -22,8 +22,7 @@ public class TodoListConfiguration : IEntityTypeConfiguration<TodoList>
             
         entity.HasMany(x => x.Tasks)
             .WithOne()
-            .HasForeignKey(x => x.TodoListId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .HasForeignKey(x => x.TodoListId);
         entity.HasUniqueIndex(t => new { t.UserId, t.Name });
     }
 }

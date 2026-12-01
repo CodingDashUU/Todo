@@ -45,7 +45,7 @@ public sealed record InternalError()
     : Error("There was an unknown error while processing your request");
 
 /// <summary>One or more FluentValidation rules failed.</summary>
-public sealed record ValidationError(List<string> Errors)
+public sealed record ValidationError(params List<string> Errors)
     : Error("One or more validation errors have occurred");
 
 /// <summary>

@@ -12,4 +12,10 @@ public class TodoDbContext(DbContextOptions<TodoDbContext> options) : Applicatio
 {
     public DbSet<TodoList> TodoLists => Set<TodoList>();
     public DbSet<TaskEntry> Tasks => Set<TaskEntry>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+    }
 }

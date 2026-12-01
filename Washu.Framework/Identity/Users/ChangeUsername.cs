@@ -31,7 +31,7 @@ public sealed class ChangeUsernameHandler(
         if (user.RowVersion != command.UserRowVersion)
             return new ConcurrencyError();
         if (await dbContext.Users.AnyAsync(u => u.Username == command.NewName && u.Id != user.Id, ct))
-            return new ValidationError(["This username is taken"]);
+            return new ValidationError("This username is taken");
         dbContext.UpdateEntity(user, command.UserRowVersion);
         user.Username = command.NewName;
         await dbContext.SaveChangesAsync(ct);

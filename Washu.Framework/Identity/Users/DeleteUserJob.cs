@@ -10,6 +10,7 @@ public class DeleteUserJob(
     IDbContextFactory<ApplicationDbContext> dbFactory,
     ILogger<DeleteUserJob> logger) : ITickerFunction
 {
+    [TickerFunction(nameof(DeleteUserJob), maxConcurrency: 1)]
     public async Task ExecuteAsync(TickerFunctionContext context,
         CancellationToken cancellationToken = new())
     {

@@ -33,7 +33,7 @@ public class DatabaseHandlerBehaviour<TMessage, TResponse>(
                 pgEx.ConstraintName);
             var err = typeof(TMessage).GetCustomAttribute<UniqueViolationMessageAttribute>()?.Message ??
                       "This value is already being used. Try another one";
-            return ResultFactory.Error<TResponse>(new ValidationError([err]));
+            return ResultFactory.Error<TResponse>(new ValidationError(err));
         }
         catch (DbUpdateConcurrencyException ex)
         {

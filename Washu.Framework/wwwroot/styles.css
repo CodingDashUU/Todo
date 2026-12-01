@@ -1,8 +1,3 @@
-html {
-    white-space: normal;
-    overflow-wrap: break-word;
-    word-break: break-word;
-}
 .rz-form-field .valid.modified {
     outline: none;
 }

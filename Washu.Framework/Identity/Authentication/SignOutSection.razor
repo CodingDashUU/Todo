@@ -1,8 +1,10 @@
 @using global::Radzen
 @using global::Radzen.Blazor
 @using Washu.Framework.AspNetCore
+@using Washu.Framework.Notifications
 @using Washu.Framework.SharedComponents
 @inject NavigationManager NavManager
+@inject MessageStore MessageStore
 <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" Wrap="FlexWrap.Wrap">
     <RadzenButton Icon="@MaterialIcons.Logout" 
                   Text="Sign Out" 
@@ -19,10 +21,12 @@
 </RadzenStack>
 
 @code {
-    private void SignOut() => NavManager.NavigateTo(IdentityRoutes.SignOut, forceLoad: true);
+    private void SignOut() => 
+        NavManager.NavigateTo($"{IdentityRoutes.SignOut}?messageId={MessageStore.Store(
+            Message.Success("Identity Success","Successfully signed out")
+            )}", forceLoad: true);
 
-    private void SignOutFromAllSessions()
-    {
-        NavManager.NavigateTo(IdentityRoutes.SignOutFromAllSessions, forceLoad: true);
-    }
+    private void SignOutFromAllSessions() => NavManager.NavigateTo($"{IdentityRoutes.SignOutFromAllSessions}?messageId={MessageStore.Store(
+        Message.Success("Identity Success","Successfully signed out of all sessions")
+    )}", forceLoad: true);
 }

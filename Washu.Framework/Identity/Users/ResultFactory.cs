@@ -24,7 +24,7 @@ public static class ResultFactory
             // Result<T>(Error) constructor takes a single argument — one of its union cases.
             var successType = typeof(TResponse).GetGenericArguments()[0];
             var genericResultType = typeof(Result<>).MakeGenericType(successType);
-            return (TResponse)Activator.CreateInstance(genericResultType, [error])!;
+            return (TResponse)Activator.CreateInstance(genericResultType, error)!;
         }
 
         // TResponse is not a Result type — the behaviour shouldn't be wrapping errors; rethrow.

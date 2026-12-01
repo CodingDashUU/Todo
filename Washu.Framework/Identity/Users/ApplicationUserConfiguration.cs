@@ -13,9 +13,9 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
         entity.Property(u => u.Username).HasColumnType("citext");
         entity.Property(u => u.Email).HasColumnType("citext");
         entity.Property(u => u.GoogleSubject).HasMaxLength(255);
-        entity.HasUniqueIndex(u => u.Username);
-        entity.HasUniqueIndex(u => u.Email);
-        entity.HasUniqueIndex(u => u.GoogleSubject);
+        entity.HasUniqueIndex(u => u.Username).HasSoftDeletePartialIndex();
+        entity.HasUniqueIndex(u => u.Email).HasSoftDeletePartialIndex();
+        entity.HasUniqueIndex(u => u.GoogleSubject).HasSoftDeletePartialIndex();
         entity.ToTable(t =>
         {
             t.HasMaxLengthCheckConstraint(p => p.Username, 128);

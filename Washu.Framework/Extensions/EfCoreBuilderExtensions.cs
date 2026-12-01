@@ -13,6 +13,12 @@ public static class EfCoreBuilderExtensions
     {
         public IndexBuilder<TEntity> HasUniqueIndex(Expression<Func<TEntity, object?>> indexExpression) => entity.HasIndex(indexExpression).IsUnique();
     }
+
+    extension<TEntity>(IndexBuilder<TEntity> index) where TEntity : class, ISoftDeletableEntity
+    {
+        public IndexBuilder<TEntity> HasSoftDeletePartialIndex() =>
+            index.HasFilter($"'{nameof(ISoftDeletableEntity.DeletedAt)}' IS NULL");
+    }
     extension<TEntity>(EntityTypeBuilder<TEntity> entity) where TEntity : class, ISoftDeletableEntity
     {
         public void HasSoftDeleteQueryFilter() => entity.HasQueryFilter(e => e.DeletedAt == null);

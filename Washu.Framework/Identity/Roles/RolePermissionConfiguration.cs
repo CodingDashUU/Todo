@@ -11,9 +11,8 @@ public class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermissi
         entity.HasOne(rp => rp.Role)
             .WithMany(r => r.Permissions)
             .HasForeignKey(u => u.RoleId);
-        entity.HasKey(u => u.Id);
+        entity.HasKey(u => new { u.RoleId, u.Name });
         entity.Property(rp => rp.Name).HasColumnType("citext");
-        entity.HasUniqueIndex(u => u.Name);
         entity.ToTable(t =>
         {
             t.HasMaxLengthCheckConstraint(p => p.Name, 64);

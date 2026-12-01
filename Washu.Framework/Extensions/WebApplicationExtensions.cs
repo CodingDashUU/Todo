@@ -135,15 +135,16 @@ public static class WebApplicationExtensions
                     .AddWfGoogle(builder.Configuration);
                 builder.Services.AddWfTickerQ<TDbContext>(
                     builder,
-                    [new CronJobRequest(nameof(DeleteUserJob), "0 0 5 * * *" ,SkipAfter: TimeSpan.FromHours(23)), ..options.CronJobs]
+                    [
+                        new CronJobRequest(nameof(DeleteUserJob), "0 0 0 * * *" ,SkipAfter: TimeSpan.FromHours(23)),
+                        ..options.CronJobs
+                        ]
                     );
-                builder.Services.MapTicker<DeleteUserJob>().WithMaxConcurrency(1);
                 options.RegisterAdditionalServices?.Invoke(builder);
                 var app = builder.Build();
-                //await app.MigrateAsync<TDbContext>();
+                await app.MigrateAsync<TDbContext>();
                 app.UseWfPipeline();
                 app.UseTickerQ();
-                options.OnApplicationBuild?.Invoke(app);
                 app.MapWfRazorComponents<TApp>();
                 await app.SeedRolesAsync([.. InitialUserRoles.Roles]);
                 await using var serviceScope = app.Services.CreateAsyncScope();
@@ -168,5 +169,4 @@ public class WfApplicationOptions
 {
     public List<CronJobRequest> CronJobs { get; set; } = [];
     public Action<WebApplicationBuilder>? RegisterAdditionalServices { get; set; }
-    public Action<WebApplication>? OnApplicationBuild { get; set; }
 }

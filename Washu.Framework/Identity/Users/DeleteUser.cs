@@ -13,7 +13,7 @@ using TickerQ.Utilities.Interfaces.Managers;
 [RequireValidUser]
 public sealed record DeleteUserCommand(Guid UserId, uint UserRowVersion, string Email) : ICarriesUserId, ICommand<Result>;
 
-public sealed record UserDeletedNotification(Guid UserId, string Email) : INotification;
+public sealed record UserDeletedNotification(Guid UserId) : INotification;
 
 public sealed class DeleteUserHandler(
     IDbContextFactory<ApplicationDbContext> factory,
@@ -31,7 +31,6 @@ public sealed class DeleteUserHandler(
             logger.LogWarning("User with id {UserId} could not be deleted because it was not found", command.UserId);
             return new UserIdNotFoundError();
         }
-        var oldEmail = user.Email;
         if (user.Email != command.Email)
             return new ValidationError(["The email provided was incorrect"]);
         if (user.RowVersion != command.UserRowVersion)
@@ -41,7 +40,7 @@ public sealed class DeleteUserHandler(
         await dbContext.SaveChangesAsync(ctx);
         if (logger.IsEnabled(LogLevel.Information))
             logger.LogInformation("User with id {UserId} deleted successfully", command.UserId);
-        await publisher.Publish(new UserDeletedNotification(command.UserId, oldEmail), ctx);
+        await publisher.Publish(new UserDeletedNotification(command.UserId), ctx);
         return Result.Unit;
     }
 }
