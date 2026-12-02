@@ -88,7 +88,7 @@ public static class WebApplicationExtensions
 
                     await context.Response.WriteAsJsonAsync(json);
                 }
-            }).RequirePermission(CorePermissions.CanCheckSystemHealth);
+            });
     }
 
     extension(WebApplication)
@@ -119,7 +119,7 @@ public static class WebApplicationExtensions
                 builder.Host.UseWfLogging();
                 builder.Services.AddHttpContextAccessor();
                 builder.Services.AddWfRateLimiting();
-                builder.Services.AddHealthChecks().AddDbContextCheck<TDbContext>();
+                builder.Services.AddHealthChecks().AddDbContextCheck<TDbContext>(name: "Store");
                 builder.Services.AddWfDbContextFactory<TDbContext>(builder.Configuration);
                 builder.Services.AddWfRadzenBlazorServer();
                 builder.Services.AddWfIdentityServices();

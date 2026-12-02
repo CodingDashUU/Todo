@@ -20,36 +20,8 @@
 @inject NotificationService NotificationService
 @inject DialogService DialogService
 @inject NavigationManager NavManager
-
-<RadzenDataGrid class="data-grid"
-                @ref="_grid" 
-                @bind-Value="@_selectedTasks" 
-                TItem="TaskEntry"
-                AllowFiltering
-                AllowColumnResize
-                AllowAlternatingRows 
-                AllowSorting
-                AllowPaging
-                AllowColumnPicking
-                AllowMultiColumnSorting
-                AllowPickAllColumns
-                ShowPagingSummary
-                PageSize="10"  
-                Style="max-height: 77vh"
-                FilterMode="FilterMode.SimpleWithMenu" 
-                PagerHorizontalAlign="HorizontalAlign.Left"
-                SelectionMode="DataGridSelectionMode.Single" 
-                IsLoading="@_isLoading"  
-                Data="@_tasks" 
-                Count="@_count"
-                LoadData="@LoadTasksAsync" 
-                Filter="FilterHelpers.OnFilter" 
-                FilterCleared="FilterHelpers.OnFilterCleared"
-                ColumnWidth="300px"
-                IsNullText="Is N/A" 
-                IsNotNullText="Is not N/A">
-    <HeaderTemplate>
-        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center">
+<RadzenCard Variant="Variant.Outlined">
+<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center">
             <RadzenFormField Text="Selected Todo List">
                 <RadzenDropDownDataGrid
                     @ref="_dropDownGrid"
@@ -64,6 +36,8 @@
                     AllowColumnResize
                     AllowSorting
                     ShowPagingSummary
+                    AllowColumnPicking
+                    AllowColumnReorder
                     TextProperty="@nameof(TodoList.Name)">
                     <FooterTemplate>
                         <RadzenStack>
@@ -94,10 +68,23 @@
                 ButtonOffText="Edit Mode: OFF"
                 IsDisabled="IsNoListSelected"/>
             <DataGridExportButton DataGrid="_grid" ExcelTitle="@_selectedList.Name" FileName="todo" DisableExportAllScope="@(_count > 999)"/>
-        </RadzenStack>
-    </HeaderTemplate>
+        </RadzenStack>    
+</RadzenCard>
+
+<WfDataGrid class="data-grid"
+                @ref="_grid" 
+                @bind-Value="@_selectedTasks" 
+                TItem="TaskEntry"
+                PageSize="10"  
+                Style="max-height: 77vh"
+                Data="@_tasks" 
+                Count="@_count"
+                LoadData="@LoadTasksAsync" 
+                ColumnWidth="300px"
+                IsNullText="Is N/A" 
+                IsNotNullText="Is not N/A">
     <Columns>
-        <RadzenDataGridColumn Property="@nameof(TaskEntry.Name)" Title="Task Name" Width="140px">
+        <RadzenDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.Name)" Title="Task Name" Width="140px">
             <Template>
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1.1rem">
                     @if (!_isEditing)
@@ -108,12 +95,12 @@
                 </RadzenStack>
             </Template>
         </RadzenDataGridColumn>
-        <DateTimeOffsetDataGridColumn Property="@nameof(TaskEntry.DateCreated)" Title="Date Created" Width="160px">
+        <DateTimeOffsetDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.DateCreated)" Title="Date Created" Width="160px">
             <Template>
                 @ToTimeZoneAndString(context.DateCreated)
             </Template>
         </DateTimeOffsetDataGridColumn>
-        <DateTimeOffsetDataGridColumn Property="@nameof(TaskEntry.GoalDate)" Title="Goal Date" Width="160px" FilterMode="FilterMode.SimpleWithMenu">
+        <DateTimeOffsetDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.GoalDate)" Title="Goal Date" Width="160px" FilterMode="FilterMode.SimpleWithMenu">
             <Template>
                 <RadzenStack Orientation="Orientation.Horizontal" Gap="1.1rem">
                     @if (!_isEditing)
@@ -124,7 +111,7 @@
                 </RadzenStack>
             </Template>
         </DateTimeOffsetDataGridColumn>
-        <DateTimeOffsetDataGridColumn Property="@nameof(TaskEntry.DateCompleted)" Title="Date Completed" Width="160px" FilterMode="FilterMode.SimpleWithMenu">
+        <DateTimeOffsetDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.DateCompleted)" Title="Date Completed" Width="160px" FilterMode="FilterMode.SimpleWithMenu">
             <Template>
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween">
                     @{
@@ -167,7 +154,7 @@
         </DateTimeOffsetDataGridColumn>
         @if (!_isEditing)
         {
-            <RadzenDataGridColumn Property="@nameof(TaskEntry.IsCompleted)" Title="Completed?" TextAlign="TextAlign.Center" Width="75px">
+            <RadzenDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.IsCompleted)" Title="Completed?" TextAlign="TextAlign.Center" Width="75px">
                 <Template>
                     <IconToggle IsOn="context.IsCompleted"/>
                 </Template>
@@ -175,7 +162,7 @@
         }
         @if (_isEditing)
         {
-            <RadzenDataGridColumn Pickable="false" Filterable="false" Sortable="false" Width="100px" TextAlign="TextAlign.Center" Frozen="true" Resizable="false">
+            <RadzenDataGridColumn TItem="TaskEntry" Pickable="false" Filterable="false" Sortable="false" Width="100px" TextAlign="TextAlign.Center" Frozen="true" Resizable="false">
                 <Template>
                     <IconToggleButton IsOn="context.IsCompleted" Toggle="_ => OnToggleTaskAsync(context)" />
                     <EditButton Click="_ => OnEditTaskAsync(context)" />
@@ -189,17 +176,16 @@
         {
             var percentage = new Percentage(_completedTasks / (double)_count);
             <RadzenText Style="@("color:" + percentage.Hue)" TextAlign="TextAlign.Center">
-                Completed Tasks: @_completedTasks / @_count (@percentage.ToString(decimalPlaces: 2))
+                Completed Tasks: @_completedTasks / @_count (@percentage)
             </RadzenText>
         }
     </FooterTemplate>
-</RadzenDataGrid>
+</WfDataGrid>
 
 
 @code {
-    RadzenDataGrid<TaskEntry> _grid = null!;
+    WfDataGrid<TaskEntry> _grid = null!;
     RadzenDropDownDataGrid<TodoList> _dropDownGrid = null!;
-    bool _isLoading;
     int _count;
     int _completedTasks;
     private bool _isEditing;
@@ -212,7 +198,6 @@
     private Task? _initTask;
     private long _tasksLoadVersion;
     private bool IsNoListSelected => _selectedList.Id == TodoList.None.Id;
-    private DataGridFilterHelpers<TaskEntry> FilterHelpers => new(_grid);
     private void ToggleEditing() => _isEditing = !_isEditing;
     private string ToTimeZoneAndString(DateTimeOffset date) => date.ToTimeZone(TimeZoneProvider.TimeZoneInfo).ToString(DataGridConstants.DateTimeFormat, CultureInfo.InvariantCulture);
     private static bool IsSessionError(Error error) => error is UserNotFoundError or UserIdNotFoundError;
@@ -222,14 +207,16 @@
     {
         var command = new ToggleTaskCommand(entry.Id, _selectedList.Id, _selectedList.RowVersion);
         var result = await Sender.Send(command);
-        if (result is Error error && IsSessionError(error))
+        switch (result)
         {
-            RedirectToSignIn();
-            return;
+            case Error error when IsSessionError(error):
+                RedirectToSignIn();
+                return;
+            case Error err:
+                NotificationService.Show(Message.Error("Toggle Task Error", err.Message), duration: RadzenNotificationConstants.ShortDuration);
+                break;
         }
-        if (result is Error err)
-            NotificationService.Show(Message.Error("Toggle Task Error", err.Message), duration: RadzenNotificationConstants.ShortDuration);
-        
+
         await RefreshStateAsync(_selectedList.Id);
     }
    
@@ -312,7 +299,7 @@
         NotificationService.Show(result switch
         {
             UnitValue => Message.Success("Delete List", "Successfully deleted list"),
-            Error err => Message.Error("Delete List Error", err.Message),
+            Error err => Message.Error("Delet7ww2cqe List Error", err.Message),
             null => throw new UnreachableException()
         });
         
@@ -444,9 +431,7 @@
         var loadVersion = ++_tasksLoadVersion;
         try
         {
-            _isLoading = true;
-            await InvokeAsync(StateHasChanged);
-
+            _grid.StartLoading();
             if (_initTask is not null)
             {
                 await _initTask;
@@ -500,8 +485,8 @@
         }
         finally
         {
-            if (loadVersion == _tasksLoadVersion) _isLoading = false;
-            await InvokeAsync(StateHasChanged); 
+            if (loadVersion == _tasksLoadVersion) _grid.StopLoading();
+            await InvokeAsync(StateHasChanged);
         }
     }
 }

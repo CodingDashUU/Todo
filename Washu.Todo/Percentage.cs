@@ -10,5 +10,5 @@ public readonly struct Percentage
         Value = value;
     }
 
-    public string ToString(byte decimalPlaces) => $"{Math.Round(Value * 100.0, decimalPlaces)}%";
+    public override string ToString() => $"{Value:P2}";
 }

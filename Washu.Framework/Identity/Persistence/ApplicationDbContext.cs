@@ -4,6 +4,7 @@ using Washu.Framework.Extensions;
 
 namespace Washu.Framework.Identity.Persistence;
 
+using Notifications;
 using Roles;
 using System.Reflection;
 using Users;

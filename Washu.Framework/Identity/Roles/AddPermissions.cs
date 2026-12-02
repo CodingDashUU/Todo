@@ -20,8 +20,8 @@ public class AddPermissionsHandler(
         foreach (var req in command.Permissions)
         {
             if (await dbContext.RolePermissions.AnyAsync(rp => rp.Name == req.Permission, cancellationToken: cancellationToken)) continue;
-            var role = dbContext.Roles.First(r  => r.Name == req.Role);
-            dbContext.RolePermissions.Add(new RolePermission(req.Permission, role.Id));
+            var roleId = dbContext.Roles.Where(r  => r.Name == req.Role).Select(r => r.Id).First();
+            dbContext.RolePermissions.Add(new RolePermission(req.Permission, roleId));
         }
         await dbContext.SaveChangesAsync(cancellationToken);
         return Unit.Value;

@@ -14,34 +14,25 @@ public class RemoveCachedUserHandler(
         INotificationHandler<UserSignedInNotification>,  
         INotificationHandler<UserSignedOutNotification>
 {
-    public async ValueTask Handle(UserDeletedNotification notification, CancellationToken cancellationToken)
-    {
-        await cache.RemoveAsync($"user:{notification.UserId}", token: cancellationToken);
-        logger.LogInformation("Removed {UserId} from cache", notification.UserId);
-    }
+    public ValueTask Handle(UserDeletedNotification notification, CancellationToken cancellationToken) =>
+        RemovedCachedUserAsync(notification.UserId, cancellationToken);
 
-    public async ValueTask Handle(UserUpdatedNotification notification, CancellationToken cancellationToken)
-    {
-        await cache.RemoveAsync($"user:{notification.UserId}", token: cancellationToken);
-        logger.LogInformation("Removed {UserId} from cache", notification.UserId);
-    }
+    public ValueTask Handle(UserUpdatedNotification notification, CancellationToken cancellationToken) =>
+        RemovedCachedUserAsync(notification.UserId, cancellationToken);
 
-    public async ValueTask Handle(UserSignedInNotification notification, CancellationToken cancellationToken)
-    {
-        await cache.RemoveAsync($"user:{notification.UserId}", token: cancellationToken);
-        logger.LogInformation("Removed {UserId} from cache", notification.UserId);
-    }
+    public ValueTask Handle(UserSignedInNotification notification, CancellationToken cancellationToken) =>
+        RemovedCachedUserAsync(notification.UserId, cancellationToken);
 
-    public async ValueTask Handle(UserSignedOutNotification notification, CancellationToken cancellationToken)
-    {
-        await cache.RemoveAsync($"user:{notification.UserId}", token: cancellationToken);
-        logger.LogInformation("Removed {UserId} from cache", notification.UserId);
-    }
+    public ValueTask Handle(UserSignedOutNotification notification, CancellationToken cancellationToken) =>
+        RemovedCachedUserAsync(notification.UserId, cancellationToken);
 
-    public async ValueTask Handle(UserNotFoundNotification notification, CancellationToken cancellationToken)
+    public ValueTask Handle(UserNotFoundNotification notification, CancellationToken cancellationToken) =>
+        RemovedCachedUserAsync(notification.UserId, cancellationToken);
+
+    private async ValueTask RemovedCachedUserAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        await cache.RemoveAsync($"user:{notification.UserId}", token: cancellationToken);
-        logger.LogInformation("Removed {UserId} from cache", notification.UserId);
+        await cache.RemoveAsync($"user:{userId}", token: cancellationToken);
+        logger.LogInformation("Removed {UserId} from cache", userId);
     }
 }
 

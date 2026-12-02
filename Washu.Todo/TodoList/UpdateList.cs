@@ -30,7 +30,7 @@ public sealed class UpdateListHandler(
         if (list is null)
             return new NotFoundError(nameof(list));
         dbContext.UpdateEntity(list, command.OldList.RowVersion);
-        list.Name =  command.NewListName;
+        list.Name = command.NewListName;
         await dbContext.SaveChangesAsync(ctx);
 
         return Result.Unit;

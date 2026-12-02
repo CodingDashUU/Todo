@@ -13,7 +13,7 @@ using TickerQ.Utilities.Interfaces.Managers;
 [RequireValidUser]
 public sealed record DeleteUserCommand(Guid UserId, uint UserRowVersion, string Email) : ICarriesUserId, ICommand<Result>;
 
-public sealed record UserDeletedNotification(Guid UserId) : INotification;
+public readonly record struct UserDeletedNotification(Guid UserId) : INotification;
 
 public sealed class DeleteUserHandler(
     IDbContextFactory<ApplicationDbContext> factory,
@@ -32,7 +32,7 @@ public sealed class DeleteUserHandler(
             return new UserIdNotFoundError();
         }
         if (user.Email != command.Email)
-            return new ValidationError(["The email provided was incorrect"]);
+            return new ValidationError("The email provided was incorrect");
         if (user.RowVersion != command.UserRowVersion)
             return new ConcurrencyError();
         user.SoftDelete();
