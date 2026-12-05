@@ -2,7 +2,6 @@ namespace Washu.Framework.Identity.Users;
 
 using Mediator;
 using Microsoft.AspNetCore.Components;
-using System.Diagnostics.CodeAnalysis;
 using Washu.Framework.Blazor;
 using Washu.Framework.Extensions;
 

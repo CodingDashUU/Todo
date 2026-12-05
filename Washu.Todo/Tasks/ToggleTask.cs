@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Persistence;
 using Washu.Framework.Extensions;
 using Washu.Framework.Identity.Users;
-using Washu.Framework.Notifications;
 using Washu.Todo.Extensions;
 
 [RequireValidUser]

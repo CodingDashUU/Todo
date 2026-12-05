@@ -9,7 +9,7 @@
     @ref="Form"
     Model="_model"
     SubmitButtonConfig="_submitButtonConfig"
-    HandleValidSubmit="_ => CloseDialog(new UpdateTaskCommand(OldEntry, _model.NewTaskName, _model.NewGoalDate, List))"
+    HandleValidSubmit="_ => CloseDialog(new UpdateTaskCommand(OldEntry, _model.NewTaskName, _model.NewGoalDate, _model.NewTaskPriority, List))"
     >
     <RadzenFormField Text="New Task Name">
         <RadzenTextBox @bind-Value="_model.NewTaskName"/>
@@ -21,9 +21,13 @@
             MaxUtc="DateTimeOffset.UtcNow.AddYears(50).WithoutSeconds"
         />
     </RadzenFormField>
+    <RadzenFormField Text="New Priority">
+        <RadzenDropDown TValue="TaskPriority" Data="Priorities" @bind-Value="_model.NewTaskPriority"/>
+    </RadzenFormField>
 </ApplicationForm>
 @code {
     private readonly Model _model = new();
+    private static readonly TaskPriority[] Priorities = Enum.GetValues<TaskPriority>();
     private readonly SubmitButtonConfig _submitButtonConfig = new()
     {
         ButtonText = "Update Task"
@@ -34,10 +38,12 @@
     {
         _model.NewGoalDate = OldEntry.GoalDate.ToTimeZone(TimeZoneProvider.TimeZoneInfo);
         _model.NewTaskName = OldEntry.Name;
+        _model.NewTaskPriority = OldEntry.Priority;
     }
     public class Model
     {
         public string NewTaskName { get; set; } = string.Empty;
         public DateTimeOffset NewGoalDate { get; set; }
+        public TaskPriority NewTaskPriority { get; set; }
     }
 }

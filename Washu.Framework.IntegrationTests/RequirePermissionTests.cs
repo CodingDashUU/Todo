@@ -5,13 +5,10 @@ namespace Washu.Framework.IntegrationTests;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
-using AspNetCore;
 using Blazor;
 using Extensions;
 using Fixtures;
 using FluentAssertions;
-using Identity;
-using Identity.Presentation;
 using Identity.Roles;
 using Identity.Users;
 using Microsoft.AspNetCore.Authentication;
@@ -23,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Xunit;
-using ZiggyCreatures.Caching.Fusion;
 
 [Collection(PostgreSqlTestCollection.Name)]
 public sealed class RequirePermissionTests(ApplicationPostgreSqlFixture fixture) : IAsyncLifetime

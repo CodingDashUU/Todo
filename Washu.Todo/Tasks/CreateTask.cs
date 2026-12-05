@@ -2,7 +2,6 @@
 
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Persistence;
 using Washu.Framework.Extensions;
 using Framework.Identity.Users;
@@ -14,7 +13,7 @@ using TodoList;
 
 [RequireValidUser]
 [UniqueViolationMessage("Task with the given name already exists")]
-public sealed record CreateTaskCommand(TodoList List, string TaskName, DateTimeOffset GoalDate) : ICommand<Result>;
+public sealed record CreateTaskCommand(TodoList List, string TaskName, TaskPriority TaskPriority, DateTimeOffset GoalDate) : ICommand<Result>;
 
 public sealed class CreateTaskHandler(
     IDbContextFactory<TodoDbContext> dbContextFactory,
@@ -34,7 +33,7 @@ public sealed class CreateTaskHandler(
         if (count >= 1000) 
             return TodoErrors.ListTooLong;
         dbContext.UpdateEntity(list, command.List.RowVersion);
-        dbContext.Tasks.Add(new TaskEntry(command.TaskName, command.GoalDate, list.Id));
+        dbContext.Tasks.Add(new TaskEntry(command.TaskName, command.GoalDate, list.Id) { Priority = command.TaskPriority });
         await dbContext.SaveChangesAsync(ctx);
         return Result.Unit;
     }

@@ -2,6 +2,6 @@
             Icon="@Icon"
 />
 @code {
-    [Parameter] public string Icon { get; set; } = string.Empty;
-    [Parameter] public bool IsOn { get; set; }
+    [Parameter, EditorRequired] public string Icon { get; set; }
+    [Parameter, EditorRequired] public bool IsOn { get; set; }
 }

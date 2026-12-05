@@ -14,6 +14,7 @@ public class DatabaseHandlerBehaviour<TMessage, TResponse>(
     CurrentUser currentUser
     ) : IPipelineBehavior<TMessage, TResponse>
     where TMessage : IMessage
+    where TResponse : IResultFactory<TResponse>
 {
     public async ValueTask<TResponse> Handle(
         TMessage message,
@@ -29,11 +30,11 @@ public class DatabaseHandlerBehaviour<TMessage, TResponse>(
             logger.LogWarning(
                 pgEx,
                 "Unique constraint violation on {CommandType} ({Constraint})", 
-                typeof(TMessage).Name, 
+                MessageMetadataCache<TMessage>.MessageName, 
                 pgEx.ConstraintName);
-            var err = typeof(TMessage).GetCustomAttribute<UniqueViolationMessageAttribute>()?.Message ??
+            var err = MessageMetadataCache<TMessage>.UniqueViolationMessage ??
                       "This value is already being used. Try another one";
-            return ResultFactory.Error<TResponse>(new ValidationError(err));
+            return TResponse.Error(new ValidationError(err));
         }
         catch (DbUpdateConcurrencyException ex)
         {
@@ -41,10 +42,10 @@ public class DatabaseHandlerBehaviour<TMessage, TResponse>(
                 ex,
                 "Concurrency conflict for User {UserId} on {CommandType}: {@Command}",
                 currentUser.User.UserId,
-                typeof(TMessage).Name,
+                MessageMetadataCache<TMessage>.MessageName,
                 message
             );
-            return ResultFactory.Error<TResponse>(new ConcurrencyError());
+            return TResponse.Error(new ValidationError());
         }
     }
 }

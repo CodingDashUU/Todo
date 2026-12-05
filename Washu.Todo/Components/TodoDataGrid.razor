@@ -1,10 +1,10 @@
+@using System.Collections.ObjectModel
 @using System.Diagnostics
 @using System.Globalization
 @using Humanizer
 @using Mediator
 @using Washu.Framework
 @using Washu.Framework.Extensions
-@using Washu.Framework.Identity.Presentation
 @using Washu.Framework.Identity.Users
 @using Washu.Framework.Notifications
 @using Washu.Framework.SharedComponents.Buttons
@@ -20,6 +20,7 @@
 @inject NotificationService NotificationService
 @inject DialogService DialogService
 @inject NavigationManager NavManager
+@inject TooltipService TooltipService
 <RadzenCard Variant="Variant.Outlined">
 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center">
             <RadzenFormField Text="Selected Todo List">
@@ -37,7 +38,6 @@
                     AllowSorting
                     ShowPagingSummary
                     AllowColumnPicking
-                    AllowColumnReorder
                     TextProperty="@nameof(TodoList.Name)">
                     <FooterTemplate>
                         <RadzenStack>
@@ -51,7 +51,7 @@
                                 @ToTimeZoneAndString(((TodoList)context).CreationDate)
                             </Template>
                         </RadzenDropDownDataGridColumn>
-                        <RadzenDropDownDataGridColumn Filterable="false" Sortable="false" Width="100px" TextAlign="TextAlign.Center" Frozen="true" Resizable="false">
+                        <RadzenDropDownDataGridColumn Pickable="false" Filterable="false" Sortable="false" Width="100px" TextAlign="TextAlign.Center" Frozen="true" Resizable="false">
                             <Template>
                                 <AddButton Click="_ => CreateTaskAsync(context)"/>
                                 <EditButton Click="_ => UpdateListAsync(context)"/>
@@ -76,13 +76,13 @@
                 @bind-Value="@_selectedTasks" 
                 TItem="TaskEntry"
                 PageSize="10"  
-                Style="max-height: 77vh"
+                Style="max-height: 68vh"
                 Data="@_tasks" 
                 Count="@_count"
-                LoadData="@LoadTasksAsync" 
+                LoadData="@LoadTasksAsync"
                 ColumnWidth="300px"
-                IsNullText="Is N/A" 
-                IsNotNullText="Is not N/A">
+                IsNullText="Is Not Completed" 
+                IsNotNullText="Is Completed">
     <Columns>
         <RadzenDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.Name)" Title="Task Name" Width="140px">
             <Template>
@@ -92,6 +92,20 @@
                         <IconColourToggle Icon="@MaterialIcons.Task" IsOn="context.IsCompleted"/>
                     }
                     @context.Name
+                </RadzenStack>
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.Priority)" Title="Priority" Width="140px">
+            <Template>
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1.1rem">
+                    <RadzenBadge IsPill BadgeStyle="@(context.Priority switch
+                                                    {
+                                                        TaskPriority.Low => BadgeStyle.Info,
+                                                            TaskPriority.Normal => BadgeStyle.Primary,
+                                                            TaskPriority.High => BadgeStyle.Warning,
+                                                            TaskPriority.Critical => BadgeStyle.Danger,
+                                                            _ => throw new UnreachableException()
+                                                    })" Variant="Variant.Outlined">@context.Priority.ToString()</RadzenBadge>
                 </RadzenStack>
             </Template>
         </RadzenDataGridColumn>
@@ -113,53 +127,26 @@
         </DateTimeOffsetDataGridColumn>
         <DateTimeOffsetDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.DateCompleted)" Title="Date Completed" Width="160px" FilterMode="FilterMode.SimpleWithMenu">
             <Template>
-                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween">
-                    @{
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                    @(context.DateCompleted.HasValue ? ToTimeZoneAndString(context.DateCompleted.Value) : "Not Completed")
+                    @if (!_isEditing)
+                    {
                         var now = DateTimeOffset.UtcNow;
                         var state = context.DetermineCompletionState(now);
-                        if (!_isEditing)
+                        if (state is NotCompletedInTime or Overdue)
                         {
-                            switch (state)
+                            var text = state switch
                             {
-                                case Completed:
-                                    <RadzenIcon IconColor="var(--rz-success)" Icon="@MaterialIcons.CheckCircle"/>
-                                    break;
-                                case NotCompletedInTime or Overdue:
-                                    <RadzenIcon IconColor="var(--rz-danger)" Icon="@MaterialIcons.Cancel"/>
-                                    break;
-                                case NotCompleted:
-                                    <RadzenIcon IconColor="var(--rz-warning)" Icon="@MaterialIcons.QuestionBox"/>
-                                    break;
-                            }   
+                                NotCompletedInTime(var lateFor) => $"{lateFor.Humanize()} late",
+                                Overdue(var timeOverdue) => $"{timeOverdue.Humanize()} overdue",
+                                _ => string.Empty
+                            };
+                            <RadzenIcon IconColor="var(--rz-danger)" Icon="@MaterialIcons.ErrorOutline" MouseEnter="args => TooltipService.Open(args, text)"/>
                         }
-                        <RadzenStack AlignItems="AlignItems.Center" Gap="0.5rem">
-                            @(context.DateCompleted.HasValue ? ToTimeZoneAndString(context.DateCompleted.Value) : "N/A")
-                            @if (!_isEditing)
-                            {
-                                switch (state)
-                                {
-                                    case NotCompletedInTime:
-                                        <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-danger)">Failed to complete in time (@((context.DateCompleted! - context.GoalDate).Value.Humanize()) late)</RadzenText>
-                                        break;
-                                    case Overdue:
-                                        <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-danger)">Overdue (@((now - context.GoalDate).Humanize()) late)</RadzenText>
-                                        break;
-                                }
-                            }
-                        </RadzenStack>
-                        <div/>
                     }
                 </RadzenStack>
             </Template>
         </DateTimeOffsetDataGridColumn>
-        @if (!_isEditing)
-        {
-            <RadzenDataGridColumn TItem="TaskEntry" Property="@nameof(TaskEntry.IsCompleted)" Title="Completed?" TextAlign="TextAlign.Center" Width="75px">
-                <Template>
-                    <IconToggle IsOn="context.IsCompleted"/>
-                </Template>
-            </RadzenDataGridColumn>
-        }
         @if (_isEditing)
         {
             <RadzenDataGridColumn TItem="TaskEntry" Pickable="false" Filterable="false" Sortable="false" Width="100px" TextAlign="TextAlign.Center" Frozen="true" Resizable="false">
@@ -181,7 +168,6 @@
         }
     </FooterTemplate>
 </WfDataGrid>
-
 
 @code {
     WfDataGrid<TaskEntry> _grid = null!;

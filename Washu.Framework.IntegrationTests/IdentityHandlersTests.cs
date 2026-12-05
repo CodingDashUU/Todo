@@ -2,12 +2,10 @@ namespace Washu.Framework.IntegrationTests;
 
 using Fixtures;
 using FluentAssertions;
-using Identity;
 using Identity.Roles;
 using Identity.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using Notifications;
 using Xunit;
 
 [Collection(PostgreSqlTestCollection.Name)]

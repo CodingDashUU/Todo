@@ -4,7 +4,6 @@ using Entities;
 using Extensions;
 using Fixtures;
 using FluentAssertions;
-using Identity;
 using Identity.Users;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;

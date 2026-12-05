@@ -1,14 +1,10 @@
 namespace Washu.Framework.Identity.Users;
 
 using Extensions;
-using FluentValidation;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Persistence;
-using TickerQ.Utilities;
-using TickerQ.Utilities.Entities;
-using TickerQ.Utilities.Interfaces.Managers;
 
 [RequireValidUser]
 public sealed record DeleteUserCommand(Guid UserId, uint UserRowVersion, string Email) : ICarriesUserId, ICommand<Result>;
@@ -17,15 +13,13 @@ public readonly record struct UserDeletedNotification(Guid UserId) : INotificati
 
 public sealed class DeleteUserHandler(
     IDbContextFactory<ApplicationDbContext> factory,
-    IPublisher publisher,
+    IMediator mediator,
     ILogger<DeleteUserHandler> logger) : ICommandHandler<DeleteUserCommand, Result>
 {
     public async ValueTask<Result> Handle(DeleteUserCommand command, CancellationToken ctx = default)
     {
         await using var dbContext = await factory.CreateDbContextAsync(ctx);
-        var user = await dbContext.Users
-            .Where(u => u.Id == command.UserId)
-            .FirstOrDefaultAsync(ctx);
+        var user = await mediator.Send(new FindUserByIdQuery(command.UserId), ctx);
         if (user is null)
         {
             logger.LogWarning("User with id {UserId} could not be deleted because it was not found", command.UserId);
@@ -40,7 +34,7 @@ public sealed class DeleteUserHandler(
         await dbContext.SaveChangesAsync(ctx);
         if (logger.IsEnabled(LogLevel.Information))
             logger.LogInformation("User with id {UserId} deleted successfully", command.UserId);
-        await publisher.Publish(new UserDeletedNotification(command.UserId), ctx);
+        await mediator.Publish(new UserDeletedNotification(command.UserId), ctx);
         return Result.Unit;
     }
 }

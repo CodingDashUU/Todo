@@ -1,14 +1,12 @@
-@using FluentValidation
-@using Mediator
 @using Radzen
 @using Radzen.Blazor
 @using Washu.Framework.SharedComponents
-@inject DialogService DialogService
-@inject ISender Sender
+
+@inherits FormDialog<ConfirmAccountDeletionDialog.Model>
 <ApplicationForm
-    @ref="_form"
+    @ref="Form"
     Model="_model"
-    HandleValidSubmit="CloseDialog"
+    HandleValidSubmit="() => CloseDialog(new DeleteUserCommand(UserId, UserRowVersion, _model.Email))"
     SubmitButtonConfig="DeleteAccountButtonConfig"
 >
     <RadzenFormField Text="Type your email to confirm deletion">
@@ -22,7 +20,6 @@
 </ApplicationForm>
 
 @code {
-    private ApplicationForm<Model> _form = null!;
     private readonly Model _model = new();
     [Parameter, EditorRequired] public Guid UserId { get; set; }
     [Parameter, EditorRequired] public uint UserRowVersion { get; set; }
@@ -32,19 +29,8 @@
         ButtonStyle = ButtonStyle.Danger,
         ButtonIcon = MaterialIcons.Delete
     };
-
-    private async Task CloseDialog()
-    {
-        var command = new DeleteUserCommand(UserId, UserRowVersion, _model.Email);
-        var result = await Sender.Send(command);
-        if (result is ValidationError err)
-        {
-            _form.SetErrorMessages(err.Errors);
-            await InvokeAsync(StateHasChanged);
-        }
-        else DialogService.Close(result);
-    }
-    private class Model
+    
+    public class Model
     {
         public string Email { get; set; } = "";
     }

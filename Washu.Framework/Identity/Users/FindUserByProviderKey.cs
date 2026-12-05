@@ -3,7 +3,6 @@ namespace Washu.Framework.Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Persistence;
-using ZiggyCreatures.Caching.Fusion;
 
 public sealed record FindUserByProviderKeyQuery(string ProviderKey) : IQuery<ApplicationUser?>;
 

@@ -1,9 +1,7 @@
 namespace Washu.Framework.UnitTests;
 
 using System.Security.Claims;
-using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Washu.Framework.Identity;
 
 public class CurrentUserTests
 {

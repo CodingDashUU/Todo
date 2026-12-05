@@ -1,18 +1,13 @@
-using FluentValidation;
-using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Json;
-using Washu.Framework.Extensions;
 using Washu.Framework.Identity.Persistence;
 
 namespace Washu.Framework.Extensions;
 
 using AspNetCore;
-using Blazor;
 using global::Radzen;
-using Identity;
 using Identity.Presentation;
 using Identity.Roles;
 using Identity.Users;
@@ -22,7 +17,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -36,7 +30,6 @@ using TickerQ.DependencyInjection;
 using TickerQ.EntityFrameworkCore.Customizer;
 using TickerQ.EntityFrameworkCore.DependencyInjection;
 using TickerQ.Utilities.Enums;
-using TickerQ.Utilities.Interfaces;
 using TickerQ.Utilities.Models;
 using ZiggyCreatures.Caching.Fusion;
 
@@ -218,6 +211,7 @@ public static class ServiceCollectionExtensions
         where TDbContext : DbContext =>
             services.AddTickerQ(cronOpt =>
             {
+                cronOpt.DisableBackgroundServices();
                 cronOpt.UseLicense(builder.Configuration.GetValue<string>("TickerQ:LicensePath"));
                     cronOpt.UseApplicationNamespace(
                         Assembly.GetEntryAssembly() is { } entryAssembly 
@@ -263,8 +257,8 @@ public static class ServiceCollectionExtensions
         public void UseWfLogging() =>
             host.UseSerilog((_, _, configuration) => configuration
                 .MinimumLevel.Information()
-                .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-                .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command", LogEventLevel.Warning)
+                //.MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                //.MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command", LogEventLevel.Warning)
                 .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
                 .MinimumLevel.Override("System", LogEventLevel.Warning)
                 .MinimumLevel.Override("Microsoft.AspNetCore.Components.RenderTree.Renderer", LogEventLevel.Error)

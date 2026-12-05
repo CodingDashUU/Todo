@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Washu.Framework.Extensions;
 using Washu.Framework.Identity.Persistence;
 
 namespace Washu.Todo.Persistence;

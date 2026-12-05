@@ -1,16 +1,13 @@
 ﻿namespace Washu.Todo.TodoList;
 
-using Components.Dialogs;
 using FluentValidation;
 using Framework;
 using Framework.Extensions;
 using Framework.Identity;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Persistence;
 using Washu.Framework.Identity.Users;
-using Washu.Framework.Notifications;
 
 [RequireValidUser]
 [UniqueViolationMessage("Todo list with the given name already exists")]

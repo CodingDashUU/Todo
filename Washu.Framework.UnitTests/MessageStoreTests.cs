@@ -1,7 +1,6 @@
 namespace Washu.Framework.UnitTests;
 
 using FluentAssertions;
-using Microsoft.Extensions.Caching.Memory;
 using Washu.Framework.Notifications;
 using ZiggyCreatures.Caching.Fusion;
 

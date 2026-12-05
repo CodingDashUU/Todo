@@ -5,12 +5,10 @@ using Framework;
 using Framework.Identity;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Persistence;
 using TodoList;
 using Washu.Framework.Extensions;
 using Washu.Framework.Identity.Users;
-using Washu.Framework.Notifications;
 using Washu.Todo.Extensions;
 
 [RequireValidUser]
@@ -19,6 +17,7 @@ public sealed record UpdateTaskCommand(
     TaskEntry Task,
     string NewTaskName,
     DateTimeOffset NewGoalDate,
+    TaskPriority NewTaskPriority,
     TodoList List) : ICommand<Result>;
 public sealed class UpdateTaskHandler(
     IDbContextFactory<TodoDbContext> factory,
@@ -36,9 +35,11 @@ public sealed class UpdateTaskHandler(
         if (task is null) return new NotFoundError(nameof(task));
         var taskNameChanged = command.NewTaskName != task.Name;
         var goalDateChanged = command.NewGoalDate != task.GoalDate;
+        var priorityChanged = command.NewTaskPriority != task.Priority;
         if (taskNameChanged) task.Name = command.NewTaskName;
         if (goalDateChanged) task.ChangeGoalDate(command.NewGoalDate);
-        if (taskNameChanged || goalDateChanged)
+        if (priorityChanged) task.Priority = command.NewTaskPriority;
+        if (taskNameChanged || goalDateChanged || priorityChanged)
             dbContext.UpdateEntity(list, command.List.RowVersion);
         else return Result.Unit;
         await dbContext.SaveChangesAsync(ctx);
@@ -57,7 +58,7 @@ public class UpdateTaskValidator : AbstractValidator<UpdateTaskCommand>
             .SetValidator(new GoalDateValidator())
             .Unless(m => m.Task.GoalDate == m.NewGoalDate);
         RuleFor(m => m)
-            .Must(m => m.Task.GoalDate != m.NewGoalDate || m.Task.Name != m.NewTaskName)
+            .Must(m => m.Task.GoalDate != m.NewGoalDate || m.Task.Name != m.NewTaskName || m.Task.Priority != m.NewTaskPriority)
             .WithMessage("You have not edited anything. Please edit one of the fields above");
     }
 }

@@ -1,7 +1,6 @@
 namespace Washu.Framework.Extensions;
 
 using Entities;
-using Identity;
 using Identity.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -17,7 +16,7 @@ public static class EfCoreBuilderExtensions
     extension<TEntity>(IndexBuilder<TEntity> index) where TEntity : class, ISoftDeletableEntity
     {
         public IndexBuilder<TEntity> HasSoftDeletePartialIndex() =>
-            index.HasFilter($"'{nameof(ISoftDeletableEntity.DeletedAt)}' IS NULL");
+            index.HasFilter($"'{nameof(ISoftDeletableEntity.DeletedAt)}' IS NOT NULL");
     }
     extension<TEntity>(EntityTypeBuilder<TEntity> entity) where TEntity : class, ISoftDeletableEntity
     {

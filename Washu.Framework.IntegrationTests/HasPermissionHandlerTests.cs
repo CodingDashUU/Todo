@@ -2,8 +2,6 @@ namespace Washu.Framework.IntegrationTests;
 
 using System.Security.Claims;
 using Fixtures;
-using FluentAssertions;
-using Identity;
 using Identity.Roles;
 using Identity.Users;
 using Microsoft.AspNetCore.Http;

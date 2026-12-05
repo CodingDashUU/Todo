@@ -1,5 +1,4 @@
-﻿@using FluentValidation
-@using Washu.Framework.Extensions
+﻿@using Washu.Framework.Extensions
 @using Washu.Framework.Identity.Users
 @using Washu.Framework.SharedComponents
 @using Washu.Todo.Tasks
@@ -11,7 +10,7 @@
 <ApplicationForm
     @ref="Form"
     Model="_model"
-    HandleValidSubmit="_ => CloseDialog(new CreateTaskCommand(List, _model.TaskName, _model.GoalDate))"
+    HandleValidSubmit="_ => CloseDialog(new CreateTaskCommand(List, _model.TaskName, _model.TaskPriority, _model.GoalDate))"
     >
     <RadzenFormField Text="Task Name">
         <RadzenTextBox @bind-Value="_model.TaskName"/>
@@ -23,12 +22,16 @@
             MaxUtc="DateTimeOffset.UtcNow.AddYears(50).WithoutSeconds"
         />
     </RadzenFormField>
+    <RadzenFormField Text="Priority">
+        <RadzenDropDown TValue="TaskPriority" Data="Priorities" @bind-Value="_model.TaskPriority"/>
+    </RadzenFormField>
 </ApplicationForm>
 
 
 @code {
     private readonly Model _model = new();
     [Parameter, EditorRequired] public TodoList List { get; set; }
+    private static readonly TaskPriority[] Priorities = Enum.GetValues<TaskPriority>();
     protected override void OnInitialized()
     {
         _model.GoalDate = DateTimeOffset.UtcNow.AddHours(1).ToTimeZone(TimeZoneProvider.TimeZoneInfo).WithoutSeconds;
@@ -37,5 +40,6 @@
     {
         public string TaskName { get; set; } = string.Empty;
         public DateTimeOffset GoalDate { get; set; }
+        public TaskPriority TaskPriority { get; set; } = TaskPriority.Normal;
     }
 }

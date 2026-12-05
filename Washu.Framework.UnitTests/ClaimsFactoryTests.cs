@@ -2,7 +2,6 @@ namespace Washu.Framework.UnitTests;
 
 using Extensions;
 using FluentAssertions;
-using Identity;
 using Identity.Users;
 using System.Security.Claims;
 

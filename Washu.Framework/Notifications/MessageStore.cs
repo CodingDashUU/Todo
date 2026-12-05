@@ -1,6 +1,5 @@
 ﻿namespace Washu.Framework.Notifications;
 
-using Microsoft.Extensions.Caching.Memory;
 using ZiggyCreatures.Caching.Fusion;
 
 // Created this to store a notification specifically for a user that lasts between page navigations

@@ -10,6 +10,7 @@ public sealed class UserValidatorBehaviour<TMessage, TResponse>(
     ISender sender
     ) : IPipelineBehavior<TMessage, TResponse>
     where TMessage : IMessage
+    where TResponse : IResultFactory<TResponse>
 {
     public async ValueTask<TResponse> Handle(
         TMessage message,
@@ -17,21 +18,17 @@ public sealed class UserValidatorBehaviour<TMessage, TResponse>(
         CancellationToken cancellationToken
     )
     {
-        if (message.GetType().GetCustomAttribute<RequireValidUserAttribute>() is null ||
-            (!ResultFactory.IsResult<TResponse>() && !ResultFactory.IsGenericResult<TResponse>()))
+        if (!MessageMetadataCache<TMessage>.HasRequireValidUserAttribute)
             return await next(message, cancellationToken);
         var user = await currentUser.GetUserAsync();
-        
-        if (message is ICarriesUserId carriesUserId)
-            if (user.UserId != carriesUserId.UserId)
-                return ResultFactory.Error<TResponse>(new UserNotFoundError());
+        var error = new UserNotFoundError();
+        if (message is ICarriesUserId carriesUserId && user.UserId != carriesUserId.UserId)
+            return TResponse.Error(error);
         
         if (user is { UserId: { } userId, SecurityStamp: { } securityStamp } &&
             await sender.Send(new FindUserByIdQuery(userId), cancellationToken) is { } applicationUser &&
             applicationUser.SecurityStamp == securityStamp)
             return await next(message, cancellationToken);
-
-        var error = new UserNotFoundError();
-        return ResultFactory.Error<TResponse>(error);
+        return TResponse.Error(error);
     }
 }

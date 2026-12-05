@@ -4,7 +4,6 @@ using FluentValidation;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using Persistence;
 using Washu.Framework.Extensions;
 
@@ -14,30 +13,27 @@ public sealed record ChangeUsernameCommand(Guid UserId, uint UserRowVersion, str
 
 public sealed class ChangeUsernameHandler(
     IDbContextFactory<ApplicationDbContext> factory, 
-    IPublisher publisher,
+    IMediator mediator,
     ILogger<ChangeUsernameHandler> logger) : ICommandHandler<ChangeUsernameCommand, Result>
 {
     public async ValueTask<Result> Handle(ChangeUsernameCommand command, CancellationToken ct = default)
     {
         await using var dbContext = await factory.CreateDbContextAsync(ct);
-        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == command.UserId, ct);
+        var user = await mediator.Send(new FindUserByIdQuery(command.UserId), ct);
         if (user is null)
         {
             logger.LogWarning("User with id {UserId} not found", command.UserId);
-            await publisher.Publish(new UserNotFoundNotification(command.UserId), ct);
+            await mediator.Publish(new UserNotFoundNotification(command.UserId), ct);
             return new UserNotFoundError();
         }
-
         if (user.RowVersion != command.UserRowVersion)
             return new ConcurrencyError();
-        if (await dbContext.Users.AnyAsync(u => u.Username == command.NewName && u.Id != user.Id, ct))
-            return new ValidationError("This username is taken");
         dbContext.UpdateEntity(user, command.UserRowVersion);
         user.Username = command.NewName;
         await dbContext.SaveChangesAsync(ct);
         if (logger.IsEnabled(LogLevel.Information))
             logger.LogInformation("User with id {UserId} changed username", command.UserId);
-        await publisher.Publish(new UserUpdatedNotification(command.UserId), ct);
+        await mediator.Publish(new UserUpdatedNotification(command.UserId), ct);
         return Result.Unit;
     }
 }

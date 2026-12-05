@@ -1,13 +1,8 @@
 namespace Washu.Framework.Identity.Users;
 
-using Blazor;
 using Mediator;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Notifications;
-using Npgsql;
 using Persistence;
 using Roles;
 [UniqueViolationMessage("User with this identity already exists")]

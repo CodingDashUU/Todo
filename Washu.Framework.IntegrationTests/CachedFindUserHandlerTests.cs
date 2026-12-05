@@ -2,7 +2,6 @@ namespace Washu.Framework.IntegrationTests;
 
 using Fixtures;
 using FluentAssertions;
-using Identity;
 using Identity.Users;
 using ZiggyCreatures.Caching.Fusion;
 

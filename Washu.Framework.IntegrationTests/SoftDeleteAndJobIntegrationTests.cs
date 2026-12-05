@@ -3,12 +3,10 @@ namespace Washu.Framework.IntegrationTests;
 using Entities;
 using Fixtures;
 using FluentAssertions;
-using Identity;
 using Identity.Roles;
 using Identity.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using Npgsql;
 using TickerQ.Utilities.Base;
 using Xunit;
 

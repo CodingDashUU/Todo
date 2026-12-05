@@ -1,6 +1,5 @@
 namespace Washu.Framework.Extensions;
 
-using Identity;
 using Identity.Users;
 
 public static class QueryableExtensions

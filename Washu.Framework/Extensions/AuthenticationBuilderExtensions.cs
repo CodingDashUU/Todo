@@ -1,20 +1,13 @@
-using Washu.Framework.Identity.Persistence;
-
 namespace Washu.Framework.Extensions;
 
 using Blazor;
-using Identity;
 using Identity.Authentication;
 using Mediator;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Notifications;
 
 public static class AuthenticationBuilderExtensions
 {

@@ -5,11 +5,9 @@ using Framework;
 using Framework.Identity;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Persistence;
 using Washu.Framework.Extensions;
 using Washu.Framework.Identity.Users;
-using Washu.Framework.Notifications;
 using Washu.Todo.Extensions;
 
 [RequireValidUser]

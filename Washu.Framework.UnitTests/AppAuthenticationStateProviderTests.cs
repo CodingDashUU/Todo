@@ -8,8 +8,6 @@ using Identity.Users;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using Washu.Framework.Blazor;
-using Washu.Framework.Identity;
 using ZiggyCreatures.Caching.Fusion;
 
 public class AppAuthenticationStateProviderTests

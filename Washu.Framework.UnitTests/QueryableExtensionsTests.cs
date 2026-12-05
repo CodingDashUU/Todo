@@ -1,11 +1,6 @@
 namespace Washu.Framework.UnitTests;
 
-using FluentAssertions;
 using Identity.Users;
-using Microsoft.AspNetCore.Http;
-using System.Security.Claims;
-using Washu.Framework.Extensions;
-using Washu.Framework.Identity;
 using Testing;
 
 public class QueryableExtensionsTests

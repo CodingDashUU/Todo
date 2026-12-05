@@ -19,7 +19,7 @@ public sealed class TaskEntry(string name, DateTimeOffset goalDate, Guid todoLis
     /// Whether the task is completed or not
     /// </summary>
     public bool IsCompleted { get; private set; }
-
+    public TaskPriority Priority { get; set; } = TaskPriority.Normal;
     /// <summary>
     /// The date and time the task was created in <b>universal time (UTC)</b>
     /// </summary>
@@ -81,3 +81,5 @@ public sealed class TaskEntry(string name, DateTimeOffset goalDate, Guid todoLis
         ResetTask();
     }
 }
+
+public enum TaskPriority { Low, Normal, High, Critical }

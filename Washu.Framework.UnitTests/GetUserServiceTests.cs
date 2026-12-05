@@ -2,13 +2,11 @@ namespace Washu.Framework.UnitTests;
 
 using System.Security.Claims;
 using FluentAssertions;
-using Identity.Presentation;
 using Identity.Users;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Washu.Framework.Blazor;
-using Washu.Framework.Identity;
 using ZiggyCreatures.Caching.Fusion;
 
 public class GetUserServiceTests

@@ -6,6 +6,7 @@ using Washu.Framework;
 using Microsoft.Extensions.DependencyInjection;
 public sealed class MessageValidatorBehaviour<TMessage, TResponse>(IServiceScopeFactory scopeFactory) : IPipelineBehavior<TMessage, TResponse>
     where TMessage : IMessage
+    where TResponse : IResultFactory<TResponse>
 {
     public async ValueTask<TResponse> Handle(
         TMessage message,
@@ -19,8 +20,6 @@ public sealed class MessageValidatorBehaviour<TMessage, TResponse>(IServiceScope
         var result = await validator.ValidateAsync(message, cancellationToken);
         if (result.IsValid) return await next(message, cancellationToken);
         var validationError = new ValidationError([.. result.Errors.Select(e => e.ErrorMessage)]);
-        if (!ResultFactory.IsResult<TResponse>() && !ResultFactory.IsGenericResult<TResponse>())
-            return await next(message, cancellationToken);
-        return ResultFactory.Error<TResponse>(validationError);
+        return TResponse.Error(validationError);
     }
 }

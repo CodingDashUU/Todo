@@ -2,7 +2,6 @@ using Washu.Framework.Identity.Persistence;
 
 namespace Washu.Framework.IntegrationTests.Fixtures;
 
-using Identity;
 using Testing;
 
 public sealed class ApplicationPostgreSqlFixture : PostgreSqlFixture<ApplicationDbContext>;

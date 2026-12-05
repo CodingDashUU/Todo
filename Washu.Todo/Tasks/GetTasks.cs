@@ -28,7 +28,8 @@ public sealed class GetTasksHandler(
         var dbQuery = await context.Tasks
             .AsNoTracking()
             .ForTodoList(query.SelectedListId)
-            .OrderByDescending(e => e.DateCreated)
+            .OrderByDescending(t => t.Priority)
+            .ThenByDescending(e => e.DateCreated)
             .AsQueryable()
             .ApplyDataGridFiltersAsync(query.Config, async queryable =>
             {

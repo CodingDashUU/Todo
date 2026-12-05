@@ -5,7 +5,6 @@ namespace Washu.Framework.IntegrationTests;
 using Extensions;
 using Fixtures;
 using FluentAssertions;
-using Identity;
 using Identity.Authentication;
 using Identity.Users;
 using Microsoft.AspNetCore.Authentication;

@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
-using Washu.Framework.Identity;
 using Xunit;
 
 public class PostgreSqlFixture<TDbContext>(params HashSet<IInterceptor> interceptors) : IAsyncLifetime

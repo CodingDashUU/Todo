@@ -2,7 +2,6 @@ namespace Washu.Framework.Identity.Users;
 
 using Mediator;
 using Microsoft.Extensions.Logging;
-using Washu.Framework.Extensions;
 using ZiggyCreatures.Caching.Fusion;
 
 public class RemoveCachedUserHandler(

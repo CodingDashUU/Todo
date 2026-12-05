@@ -1,7 +1,3 @@
-using System.Net;
-using System.Net.Mail;
-using System.Reflection;
-using TickerQ.DependencyInjection;
 using Washu.Framework.Extensions;
 using Washu.Framework.Identity.Users;
 using Washu.Todo.Components;
@@ -15,7 +11,7 @@ await WebApplication.BuildAndRunApplicationAsync<TodoDbContext, App>(args, confi
     {
         builder.Services.AddMediator(opts =>
         {
-            opts.PipelineBehaviors = [typeof(UserValidatorBehaviour<,>), typeof(MessageValidatorBehaviour<,>), typeof(DatabaseHandlerBehaviour<,>)];
+            opts.PipelineBehaviors = [typeof(MessageLoggingBehaviour<,>), typeof(UserValidatorBehaviour<,>), typeof(MessageValidatorBehaviour<,>), typeof(DatabaseHandlerBehaviour<,>)];
             opts.ServiceLifetime = ServiceLifetime.Scoped;
         });
     };
