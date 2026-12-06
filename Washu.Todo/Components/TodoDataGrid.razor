@@ -285,7 +285,7 @@
         NotificationService.Show(result switch
         {
             UnitValue => Message.Success("Delete List", "Successfully deleted list"),
-            Error err => Message.Error("Delet7ww2cqe List Error", err.Message),
+            Error err => Message.Error("Delete List Error", err.Message),
             null => throw new UnreachableException()
         });
         

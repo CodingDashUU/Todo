@@ -164,7 +164,7 @@ public static class WebApplicationExtensions
         }
     }
 }
-public class WfApplicationOptions
+public sealed class WfApplicationOptions
 {
     public List<CronJobRequest> CronJobs { get; set; } = [];
     public Action<WebApplicationBuilder>? RegisterAdditionalServices { get; set; }

@@ -13,7 +13,7 @@ using Washu.Framework.Identity.Users;
 
 public sealed record UserSigningInNotification(HttpContext HttpContext, Guid UserId) : INotification;
 public sealed record UserSigningOutNotification(HttpContext HttpContext, bool ChangeStamp) : INotification;
-public class AuthAuditingHandler(
+public sealed class AuthAuditingHandler(
     IDbContextFactory<ApplicationDbContext> dbContextFactory,
     ILogger<AuthAuditingHandler> logger
     ) : INotificationHandler<UserSigningInNotification>, INotificationHandler<UserSigningOutNotification>

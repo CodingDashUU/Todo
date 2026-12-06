@@ -45,7 +45,7 @@ public class DatabaseHandlerBehaviour<TMessage, TResponse>(
                 MessageMetadataCache<TMessage>.MessageName,
                 message
             );
-            return TResponse.Error(new ValidationError());
+            return TResponse.Error(new ConcurrencyError());
         }
     }
 }
