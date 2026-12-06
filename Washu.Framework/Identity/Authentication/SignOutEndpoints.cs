@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Routing;
 using Washu.Framework.AspNetCore;
 using Washu.Framework.Blazor;
 
-public sealed class SignOutEndpoints
+public static class SignOutEndpoints
 {
     public static void AddRoutes(IEndpointRouteBuilder app)
     {

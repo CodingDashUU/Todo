@@ -19,7 +19,7 @@ public sealed class ChangeUsernameHandler(
     public async ValueTask<Result> Handle(ChangeUsernameCommand command, CancellationToken ct = default)
     {
         await using var dbContext = await factory.CreateDbContextAsync(ct);
-        var user = await mediator.Send(new FindUserByIdQuery(command.UserId), ct);
+        var user = await dbContext.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == command.UserId, ct);
         if (user is null)
         {
             logger.LogWarning("User with id {UserId} not found", command.UserId);

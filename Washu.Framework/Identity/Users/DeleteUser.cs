@@ -7,12 +7,8 @@ using Microsoft.Extensions.Logging;
 using Persistence;
 
 [RequireValidUser]
-public sealed record DeleteUserCommand(Guid UserId, uint UserRowVersion, string Email) 
-    : ICarriesUserId, ICarriesUser, ICommand<Result>
-{
-    public ApplicationUser User { get; set; } = null!;
-}
-
+public sealed record DeleteUserCommand(Guid UserId, uint UserRowVersion, string Email)
+    : ICarriesUserId, ICommand<Result>;
 public readonly record struct UserDeletedNotification(Guid UserId) : INotification;
 
 public sealed class DeleteUserHandler(
@@ -23,7 +19,13 @@ public sealed class DeleteUserHandler(
     public async ValueTask<Result> Handle(DeleteUserCommand command, CancellationToken ctx = default)
     {
         await using var dbContext = await factory.CreateDbContextAsync(ctx);
-        var user = command.User;
+        var user = await dbContext.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == command.UserId, ctx);
+        if (user is null)
+        {
+            logger.LogWarning("User with id {UserId} not found", command.UserId);
+            await mediator.Publish(new UserNotFoundNotification(command.UserId), ctx);
+            return new UserNotFoundError();
+        }
         if (user.Email != command.Email)
             return new ValidationError("The email provided was incorrect");
         if (user.RowVersion != command.UserRowVersion)
