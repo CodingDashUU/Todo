@@ -1,18 +1,17 @@
 ﻿namespace Washu.Todo.Tasks;
 
-using Framework;
+using Identity.Persistence;
+using Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
-using Washu.Framework.Extensions;
-using Washu.Framework.Identity.Users;
+
 using Washu.Todo.Extensions;
 
 [RequireValidUser]
 public sealed record ToggleTaskCommand(Guid TaskId, Guid ListId, uint ListRowVersion) : ICommand<Result>;
 
 public sealed class ToggleTaskHandler(
-    IDbContextFactory<TodoDbContext> factory,
+    IDbContextFactory<ApplicationDbContext> factory,
     CurrentUser user
     ) : ICommandHandler<ToggleTaskCommand, Result>
 {

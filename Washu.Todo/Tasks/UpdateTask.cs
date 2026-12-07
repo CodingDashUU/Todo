@@ -1,14 +1,12 @@
 ﻿namespace Washu.Todo.Tasks;
 
 using FluentValidation;
-using Framework;
-using Framework.Identity;
+using Identity.Persistence;
+using Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
+
 using TodoList;
-using Washu.Framework.Extensions;
-using Washu.Framework.Identity.Users;
 using Washu.Todo.Extensions;
 
 [RequireValidUser]
@@ -20,7 +18,7 @@ public sealed record UpdateTaskCommand(
     TaskPriority NewTaskPriority,
     TodoList List) : ICommand<Result>;
 public sealed class UpdateTaskHandler(
-    IDbContextFactory<TodoDbContext> factory,
+    IDbContextFactory<ApplicationDbContext> factory,
     CurrentUser user
     ) : ICommandHandler<UpdateTaskCommand, Result>
 {

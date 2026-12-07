@@ -1,16 +1,21 @@
-using System.Linq.Dynamic.Core;
-using Radzen;
-
 namespace Washu.Todo.Extensions;
 
-using Components;
-using Framework.Entities;
+using Entities;
+using Identity.Users;
 using Microsoft.EntityFrameworkCore;
-using Tasks;
-using TodoList;
+using System.Linq.Dynamic.Core;
+using Washu.Todo.Components;
+using Washu.Todo.Tasks;
+using Washu.Todo.TodoList;
 
 public static class QueryableExtensions
 {
+    extension<T>(IQueryable<T> query)
+    where T : IOwnedByUser
+    {
+        public IQueryable<T> ForUser(Guid userId) => 
+            query.Where(x => x.UserId == userId);
+    }
     extension(IQueryable<TodoList> query)
     {
         public Task<TodoList?> ByTodoList(Guid listId, CancellationToken ctx = default) => query.Where(l => l.Id == listId).SingleOrDefaultAsync(ctx);
@@ -22,7 +27,7 @@ public static class QueryableExtensions
     }
 
     extension<T>(IQueryable<T> query)
-    where T : class
+        where T : class
     {
         public async Task<IQueryable<T>> ApplyDataGridFiltersAsync(LoadDataConfig config, Func<IQueryable<T>, ValueTask> onFilteredAndSorted)
         {

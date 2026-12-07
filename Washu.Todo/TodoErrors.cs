@@ -1,7 +1,5 @@
 namespace Washu.Todo;
 
-using Framework;
-
 /// <summary>
 /// Well-known domain errors specific to the Todo application.
 /// Centralises error constants so handlers and tests reference the same instances.

@@ -1,7 +1,7 @@
 namespace Washu.Todo.Tasks;
 
+using Constants;
 using FluentValidation;
-using Washu.Framework.Constants;
 
 public static class TaskName
 {

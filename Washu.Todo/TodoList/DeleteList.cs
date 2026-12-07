@@ -1,18 +1,17 @@
 namespace Washu.Todo.TodoList;
 
-using Framework;
+using Identity.Persistence;
+using Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
-using Washu.Framework.Extensions;
-using Washu.Framework.Identity.Users;
+
 using Washu.Todo.Extensions;
 
 [RequireValidUser]
 public sealed record DeleteListCommand(Guid ListId) : ICommand<Result>;
 
 public sealed class DeleteListHandler(
-    IDbContextFactory<TodoDbContext> factory,
+    IDbContextFactory<ApplicationDbContext> factory,
     CurrentUser user
     ) : ICommandHandler<DeleteListCommand, Result>
 {

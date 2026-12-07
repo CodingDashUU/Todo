@@ -14,7 +14,4 @@
         <PackageReference Include="Testcontainers.PostgreSql"/>
         <PackageReference Include="Microsoft.AspNetCore.TestHost"/>
     </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Washu.Framework\Washu.Framework.csproj" />
-  </ItemGroup>
 </Project>

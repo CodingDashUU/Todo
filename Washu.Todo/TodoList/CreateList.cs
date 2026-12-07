@@ -1,19 +1,18 @@
 ﻿namespace Washu.Todo.TodoList;
 
+using Extensions;
 using FluentValidation;
-using Framework;
-using Framework.Extensions;
-using Framework.Identity;
+using Identity.Persistence;
+using Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
-using Washu.Framework.Identity.Users;
+
 
 [RequireValidUser]
 [UniqueViolationMessage("Todo list with the given name already exists")]
 public sealed record CreateListCommand(string ListName) : ICommand<Result>;
 public sealed class CreateListHandler(
-    IDbContextFactory<TodoDbContext> dbContextFactory,
+    IDbContextFactory<ApplicationDbContext> dbContextFactory,
     CurrentUser user
     ) : ICommandHandler<CreateListCommand, Result>
 {

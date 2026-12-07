@@ -1,18 +1,17 @@
 namespace Washu.Todo.TodoList;
 
-using Framework;
-using Framework.Identity.Users;
+using Identity.Persistence;
+using Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
-using Washu.Framework.Extensions;
+
 using Washu.Todo.Components;
 using Washu.Todo.Extensions;
 
 [RequireValidUser]
 public sealed record GetListsQuery(LoadDataConfig Config) : IQuery<Result<GetListsResponse>>;
 public class GetListsHandler(
-    IDbContextFactory<TodoDbContext> factory,
+    IDbContextFactory<ApplicationDbContext> factory,
     CurrentUser user
     ) : IQueryHandler<GetListsQuery, Result<GetListsResponse>>
 {

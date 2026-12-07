@@ -1,18 +1,17 @@
 namespace Washu.Todo.Tasks;
 
-using Washu.Framework;
-using Washu.Framework.Extensions;
-using Washu.Framework.Identity.Users;
+using Identity.Persistence;
+using Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
+
 using Washu.Todo.Components;
 using Washu.Todo.Extensions;
 
 [RequireValidUser]
 public sealed record GetTasksQuery(Guid SelectedListId, LoadDataConfig Config) : IQuery<Result<GetTasksResponse>>;
 public sealed class GetTasksHandler(
-    IDbContextFactory<TodoDbContext> factory,
+    IDbContextFactory<ApplicationDbContext> factory,
     CurrentUser user) : IQueryHandler<GetTasksQuery, Result<GetTasksResponse>>
 {
     public async ValueTask<Result<GetTasksResponse>> Handle(GetTasksQuery query, CancellationToken ctx = new())

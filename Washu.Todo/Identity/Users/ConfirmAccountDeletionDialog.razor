@@ -1,0 +1,38 @@
+@using Radzen
+@using Radzen.Blazor
+@using Washu.Todo.SharedComponents
+
+@inherits FormDialog<ConfirmAccountDeletionDialog.Model>
+<ApplicationForm
+    @ref="Form"
+    Model="_model"
+    HandleValidSubmit="() => CloseDialog(new DeleteUserCommand(UserId, UserRowVersion, _model.Email))"
+    SubmitButtonConfig="DeleteAccountButtonConfig"
+>
+    <RadzenFormField Text="Type your email to confirm deletion">
+        <Start>
+            <RadzenIcon Icon="@MaterialIcons.Email"/>
+        </Start>
+        <ChildContent>
+            <RadzenTextBox @bind-Value="@_model.Email" MaxLength="255"/>
+        </ChildContent>
+    </RadzenFormField>
+</ApplicationForm>
+
+@code {
+    private readonly Model _model = new();
+    [Parameter, EditorRequired] public Guid UserId { get; set; }
+    [Parameter, EditorRequired] public uint UserRowVersion { get; set; }
+    public SubmitButtonConfig DeleteAccountButtonConfig { get; init; } = new()
+    {
+        ButtonText = "Delete Account!",
+        ButtonStyle = ButtonStyle.Danger,
+        ButtonIcon = MaterialIcons.Delete
+    };
+    
+    public class Model
+    {
+        public string Email { get; set; } = "";
+    }
+    
+}

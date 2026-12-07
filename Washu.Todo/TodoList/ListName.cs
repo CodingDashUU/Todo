@@ -1,7 +1,7 @@
 namespace Washu.Todo.TodoList;
 
+using Constants;
 using FluentValidation;
-using Washu.Framework.Constants;
 
 public static class ListName
 {

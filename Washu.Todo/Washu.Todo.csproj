@@ -19,10 +19,51 @@
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
+        <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+        <PackageReference Include="Humanizer" />
+        <PackageReference Include="Mediator.Abstractions" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
+        <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+        <PackageReference Include="FluentValidation" />
+        <PackageReference Include="Serilog.AspNetCore" />
+        <PackageReference Include="Serilog.Sinks.Console" />
+        <PackageReference Include="TickerQ" />
+        <PackageReference Include="TickerQ.Dashboard" />
+        <PackageReference Include="TickerQ.EntityFrameworkCore" />
+        <PackageReference Include="ZiggyCreatures.FusionCache" />
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Washu.Framework\Washu.Framework.csproj" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261109.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261110.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261111.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261112.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261113.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261114.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261115.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261116.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261117.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261118.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261119.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261120.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261121.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261122.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261123.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261124.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261125.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261126.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261127.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261128.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261130.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261201.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261202.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261203.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261204.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261205.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261206.json" />
+      <_ContentIncludedByDefault Remove="logs\app-json-log-20261207.json" />
     </ItemGroup>
 
 </Project>

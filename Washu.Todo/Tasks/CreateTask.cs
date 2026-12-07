@@ -2,13 +2,11 @@
 
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
-using Washu.Framework.Extensions;
-using Framework.Identity.Users;
+
 using Extensions;
 using FluentValidation;
-using Framework;
-using Framework.Identity;
+using Identity.Persistence;
+using Identity.Users;
 using TodoList;
 
 [RequireValidUser]
@@ -16,7 +14,7 @@ using TodoList;
 public sealed record CreateTaskCommand(TodoList List, string TaskName, TaskPriority TaskPriority, DateTimeOffset GoalDate) : ICommand<Result>;
 
 public sealed class CreateTaskHandler(
-    IDbContextFactory<TodoDbContext> dbContextFactory,
+    IDbContextFactory<ApplicationDbContext> dbContextFactory,
     CurrentUser user
     ) : ICommandHandler<CreateTaskCommand, Result>
 {

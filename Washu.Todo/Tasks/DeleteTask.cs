@@ -1,18 +1,16 @@
 namespace Washu.Todo.Tasks;
 
-using Framework;
+using Identity.Persistence;
+using Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
-using Washu.Framework.Extensions;
-using Washu.Framework.Identity.Users;
 using Washu.Todo.Extensions;
 
 [RequireValidUser]
 public sealed record DeleteTaskCommand(Guid TaskId, Guid ListId, uint ListRowVersion) : ICommand<Result>;
 
 public sealed class DeleteTaskHandler(
-    IDbContextFactory<TodoDbContext> factory,
+    IDbContextFactory<ApplicationDbContext> factory,
     CurrentUser user
     ) : ICommandHandler<DeleteTaskCommand, Result>
 {

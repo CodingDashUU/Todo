@@ -1,8 +1,8 @@
 namespace Washu.Todo.Tasks;
 
+using Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Washu.Framework.Extensions;
 
 public class TaskEntryConfiguration : IEntityTypeConfiguration<TaskEntry>
 {

@@ -1,20 +1,18 @@
 namespace Washu.Todo.TodoList;
 
 using FluentValidation;
-using Framework;
-using Framework.Identity;
+using Identity.Persistence;
+using Identity.Users;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
-using Washu.Framework.Extensions;
-using Washu.Framework.Identity.Users;
+
 using Washu.Todo.Extensions;
 
 [RequireValidUser]
 [UniqueViolationMessage("Todo list with the given name already exists")]
 public sealed record UpdateListCommand(TodoList OldList, string NewListName) : ICommand<Result>;
 public sealed class UpdateListHandler(
-    IDbContextFactory<TodoDbContext> factory,
+    IDbContextFactory<ApplicationDbContext> factory,
     CurrentUser user
     ) : ICommandHandler<UpdateListCommand, Result>
 {

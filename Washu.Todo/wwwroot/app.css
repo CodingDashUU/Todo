@@ -40,3 +40,10 @@ h1:focus {
 .rz-data-row:hover td {
     background-color: rgba(56, 189, 248, 0.06) !important;
 }
+.rz-form-field .valid.modified {
+    outline: none;
+}
+
+.rz-form-field:has(.valid.modified) .rz-form-field-content {
+    outline: 1px solid #26b050;
+}

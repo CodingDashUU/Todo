@@ -1,17 +1,14 @@
-@using System.Collections.ObjectModel
 @using System.Diagnostics
-@using System.Globalization
 @using Humanizer
 @using Mediator
-@using Washu.Framework
-@using Washu.Framework.Extensions
-@using Washu.Framework.Identity.Users
-@using Washu.Framework.Notifications
-@using Washu.Framework.SharedComponents.Buttons
-@using Washu.Framework.SharedComponents
-@using Washu.Framework.SharedComponents.DataGrid
-@using Washu.Framework.SharedComponents.Notifications
+@using Washu.Todo.Blazor
 @using Washu.Todo.Extensions
+@using Washu.Todo.Identity.Users
+@using Washu.Todo.Notifications
+@using Washu.Todo.SharedComponents
+@using Washu.Todo.SharedComponents.Buttons
+@using Washu.Todo.SharedComponents.DataGrid
+@using Washu.Todo.SharedComponents.Notifications
 @using Washu.Todo.Tasks
 @using Washu.Todo.TodoList
 @inject ISender Sender
@@ -67,7 +64,6 @@
                 ButtonOnText="Edit Mode: ON"
                 ButtonOffText="Edit Mode: OFF"
                 IsDisabled="IsNoListSelected"/>
-            <DataGridExportButton DataGrid="_grid" ExcelTitle="@_selectedList.Name" FileName="todo" DisableExportAllScope="@(_count > 999)"/>
         </RadzenStack>    
 </RadzenCard>
 

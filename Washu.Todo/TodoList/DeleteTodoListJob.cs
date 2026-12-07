@@ -1,12 +1,13 @@
 namespace Washu.Todo.TodoList;
 
+using Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Persistence;
+
 using TickerQ.Utilities.Base;
 using TickerQ.Utilities.Interfaces;
 
 public class DeleteTodoListJob(
-    IDbContextFactory<TodoDbContext> dbFactory,
+    IDbContextFactory<ApplicationDbContext> dbFactory,
     ILogger<DeleteTodoListJob> logger) : ITickerFunction
 {
     [TickerFunction(nameof(DeleteTodoListJob), maxConcurrency: 1)]
