@@ -1,7 +1,0 @@
-<RadzenIcon IconColor="@(IsOn ? "var(--rz-success)" : "var(--rz-danger)")" 
-            Icon="@Icon"
-/>
-@code {
-    [Parameter, EditorRequired] public string Icon { get; set; }
-    [Parameter, EditorRequired] public bool IsOn { get; set; }
-}

@@ -11,11 +11,13 @@ using System.Security.Claims;
 public sealed class CurrentUser : IDisposable
 {
     private readonly AuthenticationStateProvider _provider;
+    private readonly IHttpContextAccessor _accessor;
     private Task<AuthenticationState>? _cachedAuthenticationState;
 
-    public CurrentUser(AuthenticationStateProvider provider)
+    public CurrentUser(AuthenticationStateProvider provider, IHttpContextAccessor accessor)
     {
         _provider = provider;
+        _accessor = accessor;
         _provider.AuthenticationStateChanged += OnAuthenticationStateChanged;
     }
 
@@ -23,8 +25,16 @@ public sealed class CurrentUser : IDisposable
 
     public async Task<ClaimsPrincipal> GetUserAsync()
     {
-        var state = await (_cachedAuthenticationState ??= _provider.GetAuthenticationStateAsync());
-        return User = state.User;
+        try
+        {
+            var state = await (_cachedAuthenticationState ??= _provider.GetAuthenticationStateAsync());
+            return User = state.User;
+        }
+        catch (InvalidOperationException)
+        {
+            if (_accessor.HttpContext is not { User: var user }) throw;
+            return user;
+        }
     }
 
     private void OnAuthenticationStateChanged(Task<AuthenticationState> task) =>

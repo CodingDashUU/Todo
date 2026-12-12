@@ -6,7 +6,6 @@
 @using Washu.Todo.Identity.Users
 @using Washu.Todo.Notifications
 @using Washu.Todo.SharedComponents
-@using Washu.Todo.SharedComponents.Buttons
 @using Washu.Todo.SharedComponents.DataGrid
 @using Washu.Todo.SharedComponents.Notifications
 @using Washu.Todo.Tasks
@@ -38,7 +37,12 @@
                     TextProperty="@nameof(TodoList.Name)">
                     <FooterTemplate>
                         <RadzenStack>
-                            <AddButton Text="Add List" Outlined Click="CreateListAsync"/>
+                            <RadzenButton
+                                Variant="Variant.Outlined"
+                                Click="CreateListAsync"
+                                Text="Add List"
+                                Icon="@MaterialIcons.Add"
+                                ButtonStyle="ButtonStyle.Success"/>
                         </RadzenStack>
                     </FooterTemplate>
                     <Columns>
@@ -50,20 +54,32 @@
                         </RadzenDropDownDataGridColumn>
                         <RadzenDropDownDataGridColumn Pickable="false" Filterable="false" Sortable="false" Width="100px" TextAlign="TextAlign.Center" Frozen="true" Resizable="false">
                             <Template>
-                                <AddButton Click="_ => CreateTaskAsync(context)"/>
-                                <EditButton Click="_ => UpdateListAsync(context)"/>
-                                <DeleteButton Click="_ => DeleteListAsync(context)"/>
+                                <RadzenButton
+                                    Variant="Variant.Text"
+                                    Click="_ => CreateTaskAsync(context)"
+                                    Icon="@MaterialIcons.Add"
+                                    ButtonStyle="ButtonStyle.Success"/>
+                                <RadzenButton 
+                                    Variant="Variant.Text"
+                                    ButtonStyle="ButtonStyle.Warning"
+                                    Click="_ => UpdateListAsync(context)"
+                                    Icon="@MaterialIcons.Edit"/>
+                                <RadzenButton
+                                    Variant="Variant.Text"
+                                    ButtonStyle="ButtonStyle.Danger"
+                                    Click="_ => DeleteListAsync(context)"
+                                    Icon="@MaterialIcons.Delete"/>
                             </Template>
                         </RadzenDropDownDataGridColumn>
                     </Columns>
                 </RadzenDropDownDataGrid>
             </RadzenFormField>
-            <ToggleButton 
-                IsOn="_isEditing"
-                Toggle="@ToggleEditing"
-                ButtonOnText="Edit Mode: ON"
-                ButtonOffText="Edit Mode: OFF"
-                IsDisabled="IsNoListSelected"/>
+            <RadzenButton 
+                ButtonStyle="@(_isEditing ? ButtonStyle.Success : ButtonStyle.Danger)"
+                Variant="Variant.Text"
+                Click="@ToggleEditing"
+                Disabled="IsNoListSelected"
+                Text="@(_isEditing ? "Edit Mode: ON" : "Edit Mode: OFF")"/>
         </RadzenStack>    
 </RadzenCard>
 
@@ -85,7 +101,9 @@
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1.1rem">
                     @if (!_isEditing)
                     {
-                        <IconColourToggle Icon="@MaterialIcons.Task" IsOn="context.IsCompleted"/>
+                        <RadzenIcon IconColor="@(context.IsCompleted? "var(--rz-success)" : "var(--rz-danger)")" 
+                                    Icon="@MaterialIcons.Task"
+                        />
                     }
                     @context.Name
                 </RadzenStack>
@@ -147,9 +165,21 @@
         {
             <RadzenDataGridColumn TItem="TaskEntry" Pickable="false" Filterable="false" Sortable="false" Width="100px" TextAlign="TextAlign.Center" Frozen="true" Resizable="false">
                 <Template>
-                    <IconToggleButton IsOn="context.IsCompleted" Toggle="_ => OnToggleTaskAsync(context)" />
-                    <EditButton Click="_ => OnEditTaskAsync(context)" />
-                    <DeleteButton Click="_ => OnDeleteTaskAsync(context)"/>
+                    <RadzenButton 
+                        ButtonStyle="@(context.IsCompleted ? ButtonStyle.Success : ButtonStyle.Danger)"
+                        Variant="Variant.Text"
+                        Click="_ => OnToggleTaskAsync(context)"
+                        Icon="@(context.IsCompleted ? MaterialIcons.CheckCircle : MaterialIcons.Cancel)"/>
+                    <RadzenButton 
+                        Variant="Variant.Text"
+                        ButtonStyle="ButtonStyle.Warning"
+                        Click="_ => OnEditTaskAsync(context)"
+                        Icon="@MaterialIcons.Edit"/>
+                    <RadzenButton
+                        Variant="Variant.Text"
+                        ButtonStyle="ButtonStyle.Danger"
+                        Click="_ => OnDeleteTaskAsync(context)"
+                        Icon="@MaterialIcons.Delete"/>
                 </Template>
             </RadzenDataGridColumn>
         }

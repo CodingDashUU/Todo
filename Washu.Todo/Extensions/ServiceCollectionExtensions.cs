@@ -181,7 +181,6 @@ public static class ServiceCollectionExtensions
         public IServiceCollection AddWfTickerQ(WebApplicationBuilder builder, params List<CronJobRequest> cronJobNames)=>
             services.AddTickerQ(cronOpt =>
             {
-                cronOpt.DisableBackgroundServices();
                 cronOpt.UseLicense(builder.Configuration.GetValue<string>("TickerQ:LicensePath"));
                     cronOpt.UseApplicationNamespace(
                         Assembly.GetEntryAssembly() is { } entryAssembly 

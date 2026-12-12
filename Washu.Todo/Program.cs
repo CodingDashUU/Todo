@@ -1,5 +1,6 @@
 using FluentValidation;
 using Mediator;
+using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
 using System.Reflection;
@@ -38,6 +39,7 @@ try
     builder.Services.AddUserTimeZoneProvider();
     builder.Services.AddCascadingAuthenticationState();
     builder.Services.AddNoOpAntiforgeryProvider();
+    builder.Services.AddOpenApi();
     builder.Services
         .AddDefaultAuthentication()
         .AddWfExternalCookie()
@@ -61,6 +63,8 @@ try
     });
     var app = builder.Build();
     await app.MigrateAsync();
+    app.MapOpenApi();
+    app.MapScalarApiReference();
     app.UseExceptionHandler(ApplicationRoutes.Error, createScopeForErrors: true);
     app.UseStatusCodePagesWithReExecute(ApplicationRoutes.NotFound, createScopeForStatusCodePages: true);
     app.UseForwardedHeaders();
