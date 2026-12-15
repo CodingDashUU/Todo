@@ -26,7 +26,7 @@ public static class RangeExtensions
 
         public bool MoveNext()
         {
-            if (Current >= _end - 1) return false;
+            if (Current >= _end) return false;
             Current++;
             return true;
         }

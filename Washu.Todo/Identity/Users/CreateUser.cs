@@ -7,14 +7,13 @@ using Persistence;
 using Roles;
 
 [UniqueViolationMessage("User with this identity already exists")]
-public sealed record CreateUserCommand(string Email, string GoogleSubject) : ICommand<Result<ApplicationUser>>;
+public sealed record CreateUserCommand(string Email, string GoogleSubject) : ICommand<ApplicationUser>;
 public sealed class CreateUserHandler(
     IDbContextFactory<ApplicationDbContext> factory,
-    ILogger<CreateUserHandler> logger,
     ISender sender
-    ) : ICommandHandler<CreateUserCommand, Result<ApplicationUser>>
+    ) : ICommandHandler<CreateUserCommand, ApplicationUser>
 {
-    public async ValueTask<Result<ApplicationUser>> Handle(CreateUserCommand command, CancellationToken cancellationToken)
+    public async ValueTask<ApplicationUser> Handle(CreateUserCommand command, CancellationToken cancellationToken)
     {
         await using var dbContext = await factory.CreateDbContextAsync(cancellationToken); 
         var username = await sender.Send(
@@ -24,12 +23,7 @@ public sealed class CreateUserHandler(
         
         var role = await dbContext.Roles
             .AsNoTracking()
-            .SingleOrDefaultAsync(r => r.Name == InitialUserRoles.User, cancellationToken: cancellationToken);
-        if (role is null) 
-        {
-            logger.LogError("Role {Role} could not be found", InitialUserRoles.User);
-            return new InternalError();
-        }
+            .SingleAsync(r => r.Name == InitialUserRoles.User, cancellationToken: cancellationToken);
         
         if (!await dbContext.UserRoles
                 .AnyAsync(ur => ur.UserId == user.Id && ur.RoleId == role.Id, cancellationToken: cancellationToken))

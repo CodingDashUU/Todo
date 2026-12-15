@@ -1,52 +1,49 @@
 namespace Washu.Todo.Identity.Users;
 
 using Extensions;
+using FastEndpoints;
 using FluentValidation;
 using Mediator;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Persistence;
-
-[RequireValidUser]
-[UniqueViolationMessage("This username is taken")]
-public sealed record ChangeUsernameCommand(Guid UserId, uint UserRowVersion, string OldName, string NewName) : ICarriesUserId, ICommand<Result>;
-
-public sealed class ChangeUsernameHandler(
-    IDbContextFactory<ApplicationDbContext> factory, 
-    IMediator mediator,
-    ILogger<ChangeUsernameHandler> logger) : ICommandHandler<ChangeUsernameCommand, Result>
-{
-    public async ValueTask<Result> Handle(ChangeUsernameCommand command, CancellationToken ct = default)
-    {
-        await using var dbContext = await factory.CreateDbContextAsync(ct);
-        var user = await dbContext.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == command.UserId, ct);
-        if (user is null)
-        {
-            logger.LogWarning("User with id {UserId} not found", command.UserId);
-            await mediator.Publish(new UserNotFoundNotification(command.UserId), ct);
-            return new UserNotFoundError();
-        }
-        if (user.RowVersion != command.UserRowVersion)
-            return new ConcurrencyError();
-        dbContext.UpdateEntity(user, command.UserRowVersion);
-        user.Username = command.NewName;
-        await dbContext.SaveChangesAsync(ct);
-        if (logger.IsEnabled(LogLevel.Information))
-            logger.LogInformation("User with id {UserId} changed username", command.UserId);
-        await mediator.Publish(new UserUpdatedNotification(command.UserId), ct);
-        return Result.Unit;
-    }
-}
+public sealed record ChangeUsernameRequest(string NewName);
 public readonly record struct UserUpdatedNotification(Guid UserId) : INotification;
 public readonly record struct UserNotFoundNotification(Guid UserId) : INotification;
 
-public class ChangeUsernameValidator : AbstractValidator<ChangeUsernameCommand>
+public class ChangeUsernameValidator : Validator<ChangeUsernameRequest>
 {
-    public ChangeUsernameValidator()
-    {
+    public ChangeUsernameValidator() =>
         RuleFor(x => x.NewName)
             .SetValidator(new UsernameValidator());
-            RuleFor(x => x)
-            .Must(x => !x.NewName.Equals(x.OldName, StringComparison.InvariantCultureIgnoreCase)).WithMessage("New username cannot be equivalent to the old one");
+}
+
+public sealed class ChangeUsernameEndpoint(
+    ILogger<ChangeUsernameEndpoint> logger,
+    IDbContextFactory<ApplicationDbContext> factory,
+    IMediator mediator
+    )
+    : Endpoint<ChangeUsernameRequest, Results<NotFound<ApiProblemDetails>, NoContent>>
+{
+    public override void Configure() => Put("/api/me/username");
+
+    public override async Task<Results<NotFound<ApiProblemDetails>, NoContent>> ExecuteAsync(ChangeUsernameRequest req, CancellationToken ct)
+    {
+        var userId = HttpContext.User.UserId!.Value;
+        await using var dbContext = await factory.CreateDbContextAsync(ct);
+        var user = await dbContext.Users.SingleOrDefaultAsync(u => u.Id == userId, ct);
+        if (user is null)
+        {
+            logger.LogWarning("User with id {UserId} not found", userId);
+            await mediator.Publish(new UserNotFoundNotification(userId), ct);
+            return this.EntityNotFound("user");
+        }
+        user.Username = req.NewName;
+        await dbContext.SaveChangesAsync(ct);
+        if (logger.IsEnabled(LogLevel.Information))
+            logger.LogInformation("User with id {UserId} changed username", userId);
+        await mediator.Publish(new UserUpdatedNotification(userId), ct);
+        return TypedResults.NoContent();
     }
 }

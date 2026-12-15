@@ -7,8 +7,7 @@ using Microsoft.Extensions.Logging;
 using Npgsql;
 
 public class DatabaseHandlerBehaviour<TMessage, TResponse>(
-    ILogger<DatabaseHandlerBehaviour<TMessage, TResponse>> logger,
-    CurrentUser currentUser
+    ILogger<DatabaseHandlerBehaviour<TMessage, TResponse>> logger
     ) : IPipelineBehavior<TMessage, TResponse>
     where TMessage : IMessage
     where TResponse : IResultFactory<TResponse>
@@ -31,14 +30,14 @@ public class DatabaseHandlerBehaviour<TMessage, TResponse>(
                 pgEx.ConstraintName);
             var err = MessageMetadataCache<TMessage>.UniqueViolationMessage ??
                       "This value is already being used. Try another one";
-            return TResponse.Error(new ValidationError(err));
+            return TResponse.Error(new ValidationErrors(err));
         }
         catch (DbUpdateConcurrencyException ex)
         {
             logger.LogWarning(
                 ex,
                 "Concurrency conflict for User {UserId} on {CommandType}: {@Command}",
-                currentUser.User.UserId,
+                "TODO",
                 MessageMetadataCache<TMessage>.MessageName,
                 message
             );

@@ -1,9 +1,0 @@
-﻿@using Washu.Todo.Blazor
-@using Washu.Todo.Identity.Authentication
-@attribute [Route(ApplicationRoutes.SignIn)]
-<PageTitle>Sign In</PageTitle>
-<SignInCard ReturnUrl="@ReturnUrl"/>
-
-@code {
-    [SupplyParameterFromQuery] public string ReturnUrl { get; set; } = "";
-}

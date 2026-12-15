@@ -1,24 +1,13 @@
 namespace Washu.Todo.Extensions;
 
-using AspNetCore;
-using Blazor;
-using FluentValidation;
-using Identity.Authentication;
 using Identity.Persistence;
 using Identity.Roles;
-using Identity.Users;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Serilog;
-using Serilog.Events;
-using System.Reflection;
-using TickerQ.DependencyInjection;
-
 public static class WebApplicationExtensions
 {
     extension(WebApplication app)
@@ -35,13 +24,7 @@ public static class WebApplicationExtensions
             var sender = serviceScope.ServiceProvider.GetRequiredService<ISender>();
             await sender.Send(new AddPermissionsCommand(perms));
         }
-
-        public void MapWfRazorComponents<TApp>()
-            where TApp : ComponentBase =>
-            app.MapRazorComponents<TApp>()
-                .AddInteractiveServerRenderMode()
-                .RequireRateLimiting(RateLimiterPolicy.BlazorHandshakeRateLimiter)
-                .DisableAntiforgery();
+        
 
         public async Task MigrateAsync()
         {

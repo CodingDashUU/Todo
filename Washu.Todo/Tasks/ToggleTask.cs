@@ -1,37 +1,37 @@
 ﻿namespace Washu.Todo.Tasks;
 
+using FastEndpoints;
 using Identity.Persistence;
-using Identity.Users;
-using Mediator;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
 using Washu.Todo.Extensions;
 
-[RequireValidUser]
-public sealed record ToggleTaskCommand(Guid TaskId, Guid ListId, uint ListRowVersion) : ICommand<Result>;
-
-public sealed class ToggleTaskHandler(
-    IDbContextFactory<ApplicationDbContext> factory,
-    CurrentUser user
-    ) : ICommandHandler<ToggleTaskCommand, Result>
+public sealed record ToggleTaskRequest(Guid TaskId, Guid ListId, [property: FromHeader("If-Matches")] uint ListVersion);
+public sealed class ToggleTaskEndpoint(
+    IDbContextFactory<ApplicationDbContext> factory) : Endpoint<ToggleTaskRequest, Results<NotFound<ApiProblemDetails>, Conflict<ApiProblemDetails>, NoContent>>
 {
-    public async ValueTask<Result> Handle(ToggleTaskCommand command, CancellationToken ctx = new())
+    public override void Configure() => Patch("/api/lists/{listId}/tasks/{taskId}/toggle");
+
+    public override async Task<Results<NotFound<ApiProblemDetails>, Conflict<ApiProblemDetails> ,NoContent>> ExecuteAsync(ToggleTaskRequest req,
+        CancellationToken ct)
     {
-        if ((await user.GetUserAsync()).UserId is not { } userId) return new UserIdNotFoundError();
-        await using var dbContext = await factory.CreateDbContextAsync(ctx);
+        var userId = HttpContext.User.UserId!.Value;
+        await using var dbContext = await factory.CreateDbContextAsync(ct);
         var list = await dbContext.TodoLists
             .ForUser(userId)
-            .ByTodoList(command.ListId, ctx);
-        var task = await dbContext.Tasks
-            .ForTodoList(command.ListId)
-            .ByTask(command.TaskId, ctx);
+            .ByTodoList(req.ListId, ct);
         if (list is null)
-            return new NotFoundError(nameof(list));
-        if (task is null) return new NotFoundError(nameof(task));
-        dbContext.UpdateEntity(list, command.ListRowVersion);
+            return this.EntityNotFound("todo list");
+        if (list.RowVersion != req.ListVersion)
+            return this.ConcurrencyConflict("todo list");
+        var task = await dbContext.Tasks
+            .ForTodoList(req.ListId)
+            .ByTask(req.TaskId, ct);
+        if (task is null) return this.EntityNotFound("task");
+        dbContext.UpdateEntity(list, req.ListVersion);
         task.Toggle();
-        await dbContext.SaveChangesAsync(ctx);
-
-        return Result.Unit;
+        await dbContext.SaveChangesAsync(ct);
+        return TypedResults.NoContent();
     }
 }

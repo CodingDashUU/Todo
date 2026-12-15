@@ -1,42 +1,55 @@
 ﻿namespace Washu.Todo.Tasks;
 
-using Mediator;
 using Microsoft.EntityFrameworkCore;
-
+using Todo;
 using Extensions;
-using FluentValidation;
+using FastEndpoints;
 using Identity.Persistence;
-using Identity.Users;
-using TodoList;
+using Microsoft.AspNetCore.Http.HttpResults;
+public sealed record CreateTaskRequest(
+    Guid ListId, 
+    [property: FromHeader("If-Matches")] uint ListVersion, 
+    string TaskName, 
+    TaskPriority TaskPriority, 
+    DateTimeOffset GoalDate);
 
-[RequireValidUser]
-[UniqueViolationMessage("Task with the given name already exists")]
-public sealed record CreateTaskCommand(TodoList List, string TaskName, TaskPriority TaskPriority, DateTimeOffset GoalDate) : ICommand<Result>;
-
-public sealed class CreateTaskHandler(
-    IDbContextFactory<ApplicationDbContext> dbContextFactory,
-    CurrentUser user
-    ) : ICommandHandler<CreateTaskCommand, Result>
+public sealed class CreateTaskEndpoint(IDbContextFactory<ApplicationDbContext> dbContextFactory)
+    : Endpoint<
+        CreateTaskRequest, 
+        Results<NotFound<ApiProblemDetails>, Conflict<ApiProblemDetails>, Created<TaskEntry>>
+    >
 {
-    public async ValueTask<Result> Handle(CreateTaskCommand command, CancellationToken ctx = new())
+    public override void Configure() => Post("/api/lists/{listId}/tasks");
+
+    public override async Task<Results<NotFound<ApiProblemDetails>, Conflict<ApiProblemDetails>, Created<TaskEntry>>> ExecuteAsync(CreateTaskRequest req, CancellationToken ct)
     {
-        if ((await user.GetUserAsync()).UserId is not { } userId) return new UserIdNotFoundError();
-        await using var dbContext = await dbContextFactory.CreateDbContextAsync(ctx);
+        var userId = HttpContext.User.UserId!.Value;
+        await using var dbContext = await dbContextFactory.CreateDbContextAsync(ct);
         var list = await dbContext.TodoLists
             .ForUser(userId)
-            .ByTodoList(command.List.Id, ctx);
+            .ByTodoList(req.ListId, ct);
         if (list is null)
-            return new NotFoundError(nameof(list));
-        var count = await dbContext.Tasks.ForTodoList(command.List.Id).CountAsync(ctx);
-        if (count >= 1000) 
-            return TodoErrors.ListTooLong;
-        dbContext.UpdateEntity(list, command.List.RowVersion);
-        dbContext.Tasks.Add(new TaskEntry(command.TaskName, command.GoalDate, list.Id) { Priority = command.TaskPriority });
-        await dbContext.SaveChangesAsync(ctx);
-        return Result.Unit;
+            return this.EntityNotFound("todo list");
+        if (list.RowVersion != req.ListVersion)
+            return this.ConcurrencyConflict("todo list");
+        var count = await dbContext.Tasks.ForTodoList(req.ListId).CountAsync(ct);
+        if (count >= 1000)
+            return TypedResults.Conflict(new ApiProblemDetails
+            {
+                Detail = $"List cannot contain more than 1000 items (current length: {count})",
+                Title = "There was a problem while creating your task",
+                Status = 409,
+                Instance = HttpContext.Request.Path
+            });
+        dbContext.UpdateEntity(list, req.ListVersion);
+        var newEntry = new TaskEntry(req.TaskName, req.GoalDate, list.Id) { Priority = req.TaskPriority };
+        dbContext.Tasks.Add(newEntry);
+        await dbContext.SaveChangesAsync(ct);
+        return TypedResults.Created($"/api/lists/{list.Id}/tasks/{newEntry.Id}", newEntry);
     }
 }
-public class CreateTaskValidator : AbstractValidator<CreateTaskCommand>
+
+public class CreateTaskValidator : Validator<CreateTaskRequest>
 {
     public CreateTaskValidator()
     {

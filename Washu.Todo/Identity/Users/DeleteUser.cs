@@ -27,7 +27,7 @@ public sealed class DeleteUserHandler(
             return new UserNotFoundError();
         }
         if (user.Email != command.Email)
-            return new ValidationError("The email provided was incorrect");
+            return new ValidationErrors("The email provided was incorrect");
         if (user.RowVersion != command.UserRowVersion)
             return new ConcurrencyError();
         user.SoftDelete();

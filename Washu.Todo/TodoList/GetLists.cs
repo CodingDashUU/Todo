@@ -1,44 +1,46 @@
 namespace Washu.Todo.TodoList;
 
+using FastEndpoints;
 using Identity.Persistence;
 using Identity.Users;
 using Mediator;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-
-using Washu.Todo.Components;
 using Washu.Todo.Extensions;
 
-[RequireValidUser]
-public sealed record GetListsQuery(LoadDataConfig Config) : IQuery<Result<GetListsResponse>>;
-public class GetListsHandler(
-    IDbContextFactory<ApplicationDbContext> factory,
-    CurrentUser user
-    ) : IQueryHandler<GetListsQuery, Result<GetListsResponse>>
+public sealed class GetListsResponse
 {
-    public async ValueTask<Result<GetListsResponse>> Handle(GetListsQuery query, CancellationToken ctx = new())
+    public int Count { get; set; }
+    public List<TodoListDto> Lists { get; set; } = [];
+}
+
+public sealed class GetListsEndpoint(IDbContextFactory<ApplicationDbContext> factory) : EndpointWithoutRequest<Ok<GetListsResponse>>
+{
+    public override void Configure() => Get("/api/lists");
+
+    public override async Task<Ok<GetListsResponse>> ExecuteAsync(CancellationToken ct)
     {
         var response = new GetListsResponse();
-        if ((await user.GetUserAsync()).UserId is not { } userId) return new UserIdNotFoundError();
-        await using var context = await factory.CreateDbContextAsync(ctx);
-        var dbQuery = await context.TodoLists
+        var userId = HttpContext.User.UserId!.Value;
+        await using var context = await factory.CreateDbContextAsync(ct);
+        response.Lists = await context.TodoLists
             .AsNoTracking()
             .ForUser(userId)
             .OrderByDescending(e => e.LastModifiedDate.HasValue)
             .ThenByDescending(e => e.LastModifiedDate)
             .ThenByDescending(e => e.CreationDate)
             .AsQueryable()
-            .ApplyDataGridDropDownFiltersAsync(query.Config, async queryable =>
-            {
-                response.Count = await queryable.CountAsync(ctx);
-            });
-        response.Lists = response.Count == 0 ? [] : await dbQuery.ToListAsync(ctx);
-        return response;
-    }  
+            .Select(t => new TodoListDto(t.Id, t.Name, t.CreationDate, t.LastModifiedDate, t.RowVersion))
+            .ToListAsync(ct);
+        response.Count = response.Lists.Count;
+        return TypedResults.Ok(response);
+    }
 }
 
-public sealed class GetListsResponse
-{
-    public int Count { get; set; }
-    public List<TodoList> Lists { get; set; } = [];
-
-}
+public sealed record TodoListDto(
+    Guid Id, 
+    string Name, 
+    DateTimeOffset CreationDate, 
+    DateTimeOffset? LastModifiedDate,
+    uint ListVersion
+);

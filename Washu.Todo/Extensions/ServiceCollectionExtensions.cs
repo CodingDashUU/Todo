@@ -7,7 +7,6 @@ using Identity.Users;
 using Mediator;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -16,12 +15,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using Notifications;
-using Radzen;
+using Microsoft.Extensions.Primitives;
 using Serilog;
 using Serilog.Events;
-using Serilog.Formatting.Json;
-using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Reflection;
 using System.Threading.RateLimiting;
 using TickerQ.Dashboard.DependencyInjection;
@@ -58,12 +55,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAntiforgery, NullAntiforgery>();
         return services;
     }
-    public IServiceCollection AddWfIdentityServices()
-    {
-        services.AddScoped<CurrentUser>();
-        services.AddScoped<GetUserService>();
-        return services;
-    }
     public IServiceCollection AddWfDbContextFactory(ConfigurationManager configuration, params HashSet<IInterceptor> interceptors)
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
@@ -74,48 +65,20 @@ public static class ServiceCollectionExtensions
             options.AddInterceptors([..interceptors]);
         });
     }
-    public IServiceCollection AddUserTimeZoneProvider() => services.AddScoped<UserTimeZoneProvider>(sp =>
-    {
-        var httpContext = sp.GetRequiredService<IHttpContextAccessor>().HttpContext;
-        var tzCookie = httpContext?.Request.Cookies[CookieNames.ClientTimeZone];
-        try
-        {
-            var instance = new UserTimeZoneProvider { TimeZoneId = !string.IsNullOrEmpty(tzCookie) ? tzCookie : "UTC" };
-            // Check if it is valid
-            _ = instance.TimeZoneInfo;
-            return instance;
-        }
-        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
-        {
-            return new UserTimeZoneProvider();
-        }
-    });
 
     public IServiceCollection AddWfRateLimiting() => services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-                options.AddPolicy(RateLimiterPolicy.BlazorHandshakeRateLimiter, context =>
+                options.OnRejected = (context, _) =>
                 {
-                    if (context.Connection.RemoteIpAddress?.ToString() is { } ipAddress)
-                        return RateLimitPartition.GetSlidingWindowLimiter(
-                            partitionKey: $"ip:{ipAddress}",
-                            factory: _ => new SlidingWindowRateLimiterOptions
-                            {
-                                PermitLimit = 200,
-                                Window = TimeSpan.FromMinutes(1),
-                                SegmentsPerWindow = 6,
-                                QueueLimit = 0
-                            });
-                    return RateLimitPartition.GetSlidingWindowLimiter(
-                        partitionKey: "anonymous",
-                        factory: _ => new SlidingWindowRateLimiterOptions
-                        {
-                            PermitLimit = 50,
-                            Window = TimeSpan.FromMinutes(1),
-                            SegmentsPerWindow = 4,
-                            QueueLimit = 0
-                        });
-                });
+                    context.HttpContext.Response.Headers.RetryAfter
+                        = context.Lease
+                            .TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
+                            ? ((int)retryAfter.TotalSeconds)
+                            .ToString(NumberFormatInfo.InvariantInfo)
+                            : "60";
+                    return ValueTask.CompletedTask;
+                };
                 options.AddPolicy(RateLimiterPolicy.StandardRateLimiter, httpContext =>
                 {
                     if (httpContext.User.UserId is { } userId)
@@ -149,34 +112,6 @@ public static class ServiceCollectionExtensions
                         });
                 });
             });
-
-            public IServerSideBlazorBuilder AddWfRadzenBlazorServer()
-        {
-            services.AddRadzenCookieThemeService(options =>
-            {
-                options.Name = CookieNames.Theme;
-                options.Duration = TimeSpan.FromDays(365);
-            });
-            services.AddSingleton<MessageStore>();
-            services.AddRazorComponents()
-                .AddInteractiveServerComponents();
-            services.AddRadzenComponents();
-            return services.AddServerSideBlazor(options =>
-                {
-                    options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromMinutes(1);
-                    options.DisconnectedCircuitMaxRetained = 50;
-                    options.MaxBufferedUnacknowledgedRenderBatches = 5;
-                    options.JSInteropDefaultCallTimeout = TimeSpan.FromMinutes(1);
-                })
-                .AddHubOptions(options =>
-                {
-                    options.EnableDetailedErrors = false;
-                    options.MaximumReceiveMessageSize = 32 * 1024;
-                    options.HandshakeTimeout = TimeSpan.FromSeconds(5);
-                    options.ClientTimeoutInterval = TimeSpan.FromSeconds(30);
-                    options.KeepAliveInterval = TimeSpan.FromSeconds(15);
-                });
-        }
 
         public IServiceCollection AddWfTickerQ(WebApplicationBuilder builder, params List<CronJobRequest> cronJobNames)=>
             services.AddTickerQ(cronOpt =>
@@ -234,11 +169,6 @@ public static class ServiceCollectionExtensions
                 .MinimumLevel.Override("ZiggyCreatures.Caching.Fusion.FusionCache", LogEventLevel.Warning)
                 .WriteTo.Console(outputTemplate: 
                     "[{Timestamp:HH:mm:ss} {Level:u3}] [{SourceContext}] {Message:lj}{NewLine}{Exception}")
-                .Destructure.ByTransforming<ChangeUsernameCommand>(cmd => new
-                {
-                    cmd.UserId,
-                    cmd.UserRowVersion
-                })
             );
     }
     

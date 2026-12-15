@@ -1,11 +1,12 @@
 namespace Washu.Todo.Extensions;
 
-using Blazor;
 using Identity.Authentication;
+using Identity.Persistence;
 using Mediator;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -39,21 +40,21 @@ public static class AuthenticationBuilderExtensions
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.ExpireTimeSpan = TimeSpan.FromDays(14);
             options.SlidingExpiration = true;
-            options.LoginPath = ApplicationRoutes.SignIn;
             options.Cookie.Name = ".Washu.Application";
             options.Events.OnRedirectToLogin = context =>
             {
-                if (!HttpMethods.IsGet(context.Request.Method))
-                {
-                    var referer = context.Request.Headers.Referer.FirstOrDefault();
-
-                    var safeReturnUrl = !string.IsNullOrWhiteSpace(referer)
-                                        && Uri.TryCreate(referer, UriKind.Absolute, out var uri)
-                        ? uri.LocalPath
-                        : ApplicationRoutes.Home;
-                    context.RedirectUri = $"{options.LoginPath}?ReturnUrl={safeReturnUrl}";
-                }
-                context.Response.Redirect(context.RedirectUri);
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+            options.Events.OnValidatePrincipal = context =>
+            {
+                var principal = context.Principal;
+                if (principal is not { UserId: not null, SecurityStamp: not null }) context.RejectPrincipal();
                 return Task.CompletedTask;
             };
         });
@@ -65,12 +66,6 @@ public static class AuthenticationBuilderExtensions
             options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
             options.CorrelationCookie.MaxAge = TimeSpan.FromMinutes(30);
             options.SignInScheme = IdentityConstants.ExternalScheme;
-            options.Events.OnRemoteFailure = async context =>
-            {
-                using var scope = context.HttpContext.RequestServices.CreateScope();
-                var publisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
-                await publisher.Publish(new RemoteFailureNotification(context));
-            };
         });
     }
 }

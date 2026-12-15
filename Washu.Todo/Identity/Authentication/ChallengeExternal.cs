@@ -1,45 +1,46 @@
 namespace Washu.Todo.Identity.Authentication;
 
 using Extensions;
+using FastEndpoints;
 using Mediator;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Persistence;
+using Users;
 
-public sealed record ChallengeExternalCommand(string ReturnUrl, bool ShouldPersistCookie) : ICommand<ChallengeExternalResult>;
-
-public sealed class ChallengeExternalHandler(
-    IHttpContextAccessor httpContextAccessor,
-    IDbContextFactory<ApplicationDbContext> factory
-    ) : ICommandHandler<ChallengeExternalCommand, ChallengeExternalResult>
+public sealed record ChallengeExternalRequest(bool PersistSession = false);
+public sealed class ChallengeExternalEndpoint(IDbContextFactory<ApplicationDbContext> factory) : Endpoint<ChallengeExternalRequest, Results<NoContent, ChallengeHttpResult>>
 {
-    public async ValueTask<ChallengeExternalResult> Handle(ChallengeExternalCommand command, CancellationToken cancellationToken)
+    public override void Configure()
     {
-        var context = httpContextAccessor.HttpContext;
-        var safeReturnUrl = QueryHelpers.SafeReturnUrl(command.ReturnUrl);
-        await using var dbContext = await factory.CreateDbContextAsync(cancellationToken);
-        if (context?.User is { Identity.IsAuthenticated: true, UserId: {} userGuid}
-            && await dbContext.Users.AnyAsync(u => u.Id == userGuid, cancellationToken))
-            return new AlreadySignedIn(safeReturnUrl);
+        Get("/api/auth/google");
+        AllowAnonymous();
+    }
+
+    public override async Task<Results<NoContent, ChallengeHttpResult>> ExecuteAsync(ChallengeExternalRequest req,
+        CancellationToken ct)
+    {
+        await using var dbContext = await factory.CreateDbContextAsync(ct);
+        if (HttpContext.User is { Identity.IsAuthenticated: true, UserId: { } userGuid }
+            && await dbContext.Users.SingleOrDefaultAsync(u => u.Id == userGuid, ct) is { })
+            return TypedResults.NoContent();
         var callbackUrl = QueryHelpers.AddQueryString(
             IdentityRoutes.GoogleExternalCallback,
             new Dictionary<string, string?>
             {
-                ["PersistCookie"] = command.ShouldPersistCookie.ToString(),
-                ["ReturnUrl"] = safeReturnUrl
+                ["Persist"] = req.PersistSession.ToString()
             });
         var properties = new AuthenticationProperties { RedirectUri = callbackUrl, Items =
         {
             ["LoginProvider"] = GoogleDefaults.AuthenticationScheme
         } };
 
-        return new ShouldChallenge(properties);
+        return TypedResults.Challenge(
+            properties,
+            [GoogleDefaults.AuthenticationScheme]);
     }
 }
-
-public sealed record AlreadySignedIn(string ReturnUrl);
-public sealed record ShouldChallenge(AuthenticationProperties Properties);
-public union ChallengeExternalResult(AlreadySignedIn, ShouldChallenge);

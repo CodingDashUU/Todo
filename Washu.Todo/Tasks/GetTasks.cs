@@ -1,47 +1,40 @@
 namespace Washu.Todo.Tasks;
 
+using FastEndpoints;
 using Identity.Persistence;
 using Identity.Users;
 using Mediator;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-
-using Washu.Todo.Components;
+using System.Diagnostics;
 using Washu.Todo.Extensions;
 
-[RequireValidUser]
-public sealed record GetTasksQuery(Guid SelectedListId, LoadDataConfig Config) : IQuery<Result<GetTasksResponse>>;
-public sealed class GetTasksHandler(
-    IDbContextFactory<ApplicationDbContext> factory,
-    CurrentUser user) : IQueryHandler<GetTasksQuery, Result<GetTasksResponse>>
+public record GetTasksRequest(Guid ListId);
+public sealed class GetTasksEndpoint(
+    IDbContextFactory<ApplicationDbContext> factory) : Endpoint<GetTasksRequest, Results<NotFound<ApiProblemDetails>, Ok<GetTasksData>>>
 {
-    public async ValueTask<Result<GetTasksResponse>> Handle(GetTasksQuery query, CancellationToken ctx = new())
+    public override void Configure() => Get("/api/lists/{listId}/tasks");
+
+    public override async Task<Results<NotFound<ApiProblemDetails>, Ok<GetTasksData>>> ExecuteAsync(GetTasksRequest req, CancellationToken ct)
     {
-        var response = new GetTasksResponse();
-        if ((await user.GetUserAsync()).UserId is not { } userId)
-            return new UserIdNotFoundError();
-
-        await using var context = await factory.CreateDbContextAsync(ctx);
-        if (!await context.TodoLists.ForUser(userId).AnyAsync(list => list.Id == query.SelectedListId, ctx))
-            return new NotFoundError("todo list");
-
-        var dbQuery = await context.Tasks
+        var response = new GetTasksData();
+        var userId = HttpContext.User.UserId!.Value;
+        await using var context = await factory.CreateDbContextAsync(ct);
+        if (!await context.TodoLists.ForUser(userId).AnyAsync(list => list.Id == req.ListId, ct))
+            return this.EntityNotFound("todo list");
+        response.Tasks = await context.Tasks
             .AsNoTracking()
-            .ForTodoList(query.SelectedListId)
+            .ForTodoList(req.ListId)
             .OrderByDescending(t => t.Priority)
             .ThenByDescending(e => e.DateCreated)
             .AsQueryable()
-            .ApplyDataGridFiltersAsync(query.Config, async queryable =>
-            {
-                response.Count = await queryable.CountAsync(ctx);
-                response.CompletedTasks = response.Count > 0 ? await queryable.CountAsync(t => t.IsCompleted, ctx) : 0;
-            });
-            
-        response.Tasks = response.Count == 0 ? [] : await dbQuery.ToListAsync(ctx);
-        return response;
+            .ToListAsync(ct);
+        response.Count = response.Tasks.Count;
+        response.CompletedTasks = response.Tasks.Count(t => t.IsCompleted);
+        return TypedResults.Ok(response);
     }
 }
-
-public sealed class GetTasksResponse
+public sealed class GetTasksData
 {
     public int Count { get; set; }
     public int CompletedTasks { get; set; }

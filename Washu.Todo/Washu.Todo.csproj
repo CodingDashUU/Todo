@@ -1,17 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
-        <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
         <UserSecretsId>3b711c3f-858f-4cd9-ab11-39ed76c8f358</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="FastEndpoints" />
+      <PackageReference Include="FastEndpoints.Swagger" />
       <PackageReference Include="Mediator.SourceGenerator">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-      <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-      <PackageReference Include="Radzen.Blazor" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -38,34 +37,31 @@
     </ItemGroup>
 
     <ItemGroup>
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261109.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261110.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261111.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261112.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261113.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261114.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261115.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261116.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261117.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261118.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261119.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261120.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261121.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261122.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261123.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261124.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261125.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261126.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261127.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261128.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261130.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261201.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261202.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261203.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261204.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261205.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261206.json" />
-      <_ContentIncludedByDefault Remove="logs\app-json-log-20261207.json" />
+      <_ContentIncludedByDefault Remove="Components\App.razor" />
+      <_ContentIncludedByDefault Remove="Components\Dialogs\ListCreationDialog.razor" />
+      <_ContentIncludedByDefault Remove="Components\Dialogs\ListUpdateDialog.razor" />
+      <_ContentIncludedByDefault Remove="Components\Dialogs\TaskCreationDialog.razor" />
+      <_ContentIncludedByDefault Remove="Components\Dialogs\TaskUpdateDialog.razor" />
+      <_ContentIncludedByDefault Remove="Components\GoogleLogo.razor" />
+      <_ContentIncludedByDefault Remove="Components\Layout\MainLayout.razor" />
+      <_ContentIncludedByDefault Remove="Components\Layout\ReconnectModal.razor" />
+      <_ContentIncludedByDefault Remove="Components\Pages\Error.razor" />
+      <_ContentIncludedByDefault Remove="Components\Pages\Home.razor" />
+      <_ContentIncludedByDefault Remove="Components\Pages\ManageAccountPage.razor" />
+      <_ContentIncludedByDefault Remove="Components\Pages\NotFound.razor" />
+      <_ContentIncludedByDefault Remove="Components\Pages\SignInPage.razor" />
+      <_ContentIncludedByDefault Remove="Components\Routes.razor" />
+      <_ContentIncludedByDefault Remove="Components\SymbolLogo.razor" />
+      <_ContentIncludedByDefault Remove="Components\TodoDataGrid.razor" />
+      <_ContentIncludedByDefault Remove="Components\_Imports.razor" />
+      <_ContentIncludedByDefault Remove="SharedComponents\ApplicationForm.razor" />
+      <_ContentIncludedByDefault Remove="SharedComponents\ConfirmDeleteDialog.razor" />
+      <_ContentIncludedByDefault Remove="SharedComponents\DataGrid\DateTimeOffsetDataGridColumn.razor" />
+      <_ContentIncludedByDefault Remove="SharedComponents\FormDialog.razor" />
+      <_ContentIncludedByDefault Remove="SharedComponents\LocalDateTimePicker.razor" />
+      <_ContentIncludedByDefault Remove="SharedComponents\ThemeToggle.razor" />
+      <_ContentIncludedByDefault Remove="SharedComponents\ValidationSummaryCard.razor" />
+      <_ContentIncludedByDefault Remove="SharedComponents\_Imports.razor" />
     </ItemGroup>
 
 </Project>

@@ -12,13 +12,13 @@ using Washu.Todo.Extensions;
 [UniqueViolationMessage("Todo list with the given name already exists")]
 public sealed record UpdateListCommand(TodoList OldList, string NewListName) : ICommand<Result>;
 public sealed class UpdateListHandler(
-    IDbContextFactory<ApplicationDbContext> factory,
-    CurrentUser user
+    IDbContextFactory<ApplicationDbContext> factory
+    
     ) : ICommandHandler<UpdateListCommand, Result>
 {
     public async ValueTask<Result> Handle(UpdateListCommand command, CancellationToken ctx = new())
     {
-        if ((await user.GetUserAsync()).UserId is not { } userId) return new UserIdNotFoundError();
+        var userId = Guid.CreateVersion7(); // TODO: IMPLEMENT
         await using var dbContext = await factory.CreateDbContextAsync(ctx);
         var todoListQuery = dbContext.TodoLists
             .ForUser(userId);
