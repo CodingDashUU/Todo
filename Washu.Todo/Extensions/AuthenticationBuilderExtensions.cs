@@ -1,14 +1,7 @@
 namespace Washu.Todo.Extensions;
 
-using Identity.Authentication;
-using Identity.Persistence;
-using Mediator;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 public static class AuthenticationBuilderExtensions
 {
@@ -19,7 +12,8 @@ public static class AuthenticationBuilderExtensions
             options.DefaultScheme = IdentityConstants.ApplicationScheme;
             options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
         });
-    } 
+    }
+
     extension(AuthenticationBuilder builder)
     {
         public AuthenticationBuilder AddWfExternalCookie() => builder.AddCookie(IdentityConstants.ExternalScheme,
@@ -31,41 +25,64 @@ public static class AuthenticationBuilderExtensions
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
                 options.Cookie.Name = ".Washu.External";
             });
+
         public AuthenticationBuilder AddWfApplicationCookie() => builder.AddCookie(IdentityConstants.ApplicationScheme,
             options =>
 
-        {
-            options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-            options.Cookie.SameSite = SameSiteMode.Lax;
-            options.ExpireTimeSpan = TimeSpan.FromDays(14);
-            options.SlidingExpiration = true;
-            options.Cookie.Name = ".Washu.Application";
-            options.Events.OnRedirectToLogin = context =>
             {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                return Task.CompletedTask;
-            };
-            options.Events.OnRedirectToAccessDenied = context =>
-            {
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                return Task.CompletedTask;
-            };
-            options.Events.OnValidatePrincipal = context =>
-            {
-                var principal = context.Principal;
-                if (principal is not { UserId: not null, SecurityStamp: not null }) context.RejectPrincipal();
-                return Task.CompletedTask;
-            };
-        });
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.ExpireTimeSpan = TimeSpan.FromDays(14);
+                options.SlidingExpiration = true;
+                options.Cookie.Name = ".Washu.Application";
+                options.Events.OnRedirectToLogin = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnValidatePrincipal = context =>
+                {
+                    var principal = context.Principal;
+                    if (principal is not { UserId: not null, SecurityStamp: not null }) context.RejectPrincipal();
+                    return Task.CompletedTask;
+                };
+            });
+
         public AuthenticationBuilder AddWfGoogle(ConfigurationManager configuration) => builder.AddGoogle(options =>
         {
-            options.ClientId = configuration.GetValue<string>("ExternalProviders:Google:ClientId") ?? throw new InvalidOperationException("Google client id not found in configuration");
-            options.ClientSecret = configuration.GetValue<string>("ExternalProviders:Google:ClientSecret") ?? throw new InvalidOperationException("Google client secret not found in configuration");
+            options.ClientId = configuration.GetValue<string>("ExternalProviders:Google:ClientId") ??
+                               throw new InvalidOperationException("Google client id not found in configuration");
+            options.ClientSecret = configuration.GetValue<string>("ExternalProviders:Google:ClientSecret") ??
+                                   throw new InvalidOperationException(
+                                       "Google client secret not found in configuration");
             options.CorrelationCookie.SameSite = SameSiteMode.Lax;
             options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
             options.CorrelationCookie.MaxAge = TimeSpan.FromMinutes(30);
             options.SignInScheme = IdentityConstants.ExternalScheme;
+            options.Events.OnRemoteFailure = async context =>
+            {
+                var logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILogger>();
+                logger.LogWarning(context.Failure,
+                    "An error occured while signing in remotely the user with connection ID {ConnectionId}",
+                    context.HttpContext.Connection.Id);
+                context.HttpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await context.HttpContext.Response.WriteAsJsonAsync(
+                    new ApiProblemDetails
+                    {
+                        Title = "There was a problem while signing you in remotely",
+                        Status = StatusCodes.Status400BadRequest,
+                        Detail = "An error occurred while signing you in remotely, please try again",
+                        Instance = context.HttpContext.Request.Path
+                    }, context.HttpContext.RequestAborted);
+                context.HandleResponse();
+            };
         });
     }
 }

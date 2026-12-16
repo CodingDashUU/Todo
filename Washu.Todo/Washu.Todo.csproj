@@ -5,63 +5,52 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="FastEndpoints" />
-      <PackageReference Include="FastEndpoints.Swagger" />
-      <PackageReference Include="Mediator.SourceGenerator">
-        <PrivateAssets>all</PrivateAssets>
-        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      </PackageReference>
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
-        <PrivateAssets>all</PrivateAssets>
-        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      </PackageReference>
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
-        <PrivateAssets>all</PrivateAssets>
-        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      </PackageReference>
-        <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
-        <PackageReference Include="Humanizer" />
-        <PackageReference Include="Mediator.Abstractions" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore" />
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
-        <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
-        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
-        <PackageReference Include="FluentValidation" />
-        <PackageReference Include="Scalar.AspNetCore" />
-        <PackageReference Include="Serilog.AspNetCore" />
-        <PackageReference Include="Serilog.Sinks.Console" />
-        <PackageReference Include="TickerQ" />
-        <PackageReference Include="TickerQ.Dashboard" />
-        <PackageReference Include="TickerQ.EntityFrameworkCore" />
-        <PackageReference Include="ZiggyCreatures.FusionCache" />
+        <PackageReference Include="FastEndpoints"/>
+        <PackageReference Include="FastEndpoints.Swagger"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="FluentValidation.DependencyInjectionExtensions"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore"/>
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.Google"/>
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL"/>
+        <PackageReference Include="FluentValidation"/>
+        <PackageReference Include="Scalar.AspNetCore"/>
+        <PackageReference Include="Serilog.AspNetCore"/>
+        <PackageReference Include="Serilog.Sinks.Console"/>
     </ItemGroup>
 
     <ItemGroup>
-      <_ContentIncludedByDefault Remove="Components\App.razor" />
-      <_ContentIncludedByDefault Remove="Components\Dialogs\ListCreationDialog.razor" />
-      <_ContentIncludedByDefault Remove="Components\Dialogs\ListUpdateDialog.razor" />
-      <_ContentIncludedByDefault Remove="Components\Dialogs\TaskCreationDialog.razor" />
-      <_ContentIncludedByDefault Remove="Components\Dialogs\TaskUpdateDialog.razor" />
-      <_ContentIncludedByDefault Remove="Components\GoogleLogo.razor" />
-      <_ContentIncludedByDefault Remove="Components\Layout\MainLayout.razor" />
-      <_ContentIncludedByDefault Remove="Components\Layout\ReconnectModal.razor" />
-      <_ContentIncludedByDefault Remove="Components\Pages\Error.razor" />
-      <_ContentIncludedByDefault Remove="Components\Pages\Home.razor" />
-      <_ContentIncludedByDefault Remove="Components\Pages\ManageAccountPage.razor" />
-      <_ContentIncludedByDefault Remove="Components\Pages\NotFound.razor" />
-      <_ContentIncludedByDefault Remove="Components\Pages\SignInPage.razor" />
-      <_ContentIncludedByDefault Remove="Components\Routes.razor" />
-      <_ContentIncludedByDefault Remove="Components\SymbolLogo.razor" />
-      <_ContentIncludedByDefault Remove="Components\TodoDataGrid.razor" />
-      <_ContentIncludedByDefault Remove="Components\_Imports.razor" />
-      <_ContentIncludedByDefault Remove="SharedComponents\ApplicationForm.razor" />
-      <_ContentIncludedByDefault Remove="SharedComponents\ConfirmDeleteDialog.razor" />
-      <_ContentIncludedByDefault Remove="SharedComponents\DataGrid\DateTimeOffsetDataGridColumn.razor" />
-      <_ContentIncludedByDefault Remove="SharedComponents\FormDialog.razor" />
-      <_ContentIncludedByDefault Remove="SharedComponents\LocalDateTimePicker.razor" />
-      <_ContentIncludedByDefault Remove="SharedComponents\ThemeToggle.razor" />
-      <_ContentIncludedByDefault Remove="SharedComponents\ValidationSummaryCard.razor" />
-      <_ContentIncludedByDefault Remove="SharedComponents\_Imports.razor" />
+        <_ContentIncludedByDefault Remove="Components\App.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Dialogs\ListCreationDialog.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Dialogs\ListUpdateDialog.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Dialogs\TaskCreationDialog.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Dialogs\TaskUpdateDialog.razor"/>
+        <_ContentIncludedByDefault Remove="Components\GoogleLogo.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Layout\MainLayout.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Layout\ReconnectModal.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Pages\Error.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Pages\Home.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Pages\ManageAccountPage.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Pages\NotFound.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Pages\SignInPage.razor"/>
+        <_ContentIncludedByDefault Remove="Components\Routes.razor"/>
+        <_ContentIncludedByDefault Remove="Components\SymbolLogo.razor"/>
+        <_ContentIncludedByDefault Remove="Components\TodoDataGrid.razor"/>
+        <_ContentIncludedByDefault Remove="Components\_Imports.razor"/>
+        <_ContentIncludedByDefault Remove="SharedComponents\ApplicationForm.razor"/>
+        <_ContentIncludedByDefault Remove="SharedComponents\ConfirmDeleteDialog.razor"/>
+        <_ContentIncludedByDefault Remove="SharedComponents\DataGrid\DateTimeOffsetDataGridColumn.razor"/>
+        <_ContentIncludedByDefault Remove="SharedComponents\FormDialog.razor"/>
+        <_ContentIncludedByDefault Remove="SharedComponents\LocalDateTimePicker.razor"/>
+        <_ContentIncludedByDefault Remove="SharedComponents\ThemeToggle.razor"/>
+        <_ContentIncludedByDefault Remove="SharedComponents\ValidationSummaryCard.razor"/>
+        <_ContentIncludedByDefault Remove="SharedComponents\_Imports.razor"/>
     </ItemGroup>
 
 </Project>

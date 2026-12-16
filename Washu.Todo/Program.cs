@@ -1,23 +1,12 @@
 using FastEndpoints;
 using FastEndpoints.Swagger;
 using FluentValidation;
-using Mediator;
-using Microsoft.EntityFrameworkCore;
-using NSwag;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
-using System.Reflection;
-using TickerQ.DependencyInjection;
 using Washu.Todo;
 using Washu.Todo.AspNetCore;
 using Washu.Todo.Extensions;
-using Washu.Todo.Identity.Authentication;
-using Washu.Todo.Identity.Persistence;
-using Washu.Todo.Identity.Roles;
-using Washu.Todo.Identity.Users;
-using Washu.Todo.Tasks;
-using Washu.Todo.TodoList;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Debug()
@@ -33,10 +22,7 @@ try
     builder.Host.UseWfLogging();
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddWfRateLimiting();
-    builder.Services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>(name: "Store");
     builder.Services.AddWfDbContextFactory(builder.Configuration);
-    builder.Services.AddFusionCaching();
-    builder.Services.AddNoOpAntiforgeryProvider();
     builder.Services
         .AddDefaultAuthentication()
         .AddWfExternalCookie()
@@ -53,27 +39,18 @@ try
                 s.PostProcess = doc =>
                 {
                     foreach (var operation in doc.Paths.Values.SelectMany(p => p.Values))
-                        if (operation.Responses.TryGetValue("409", out var res) && string.IsNullOrEmpty(res.Description))
+                        if (operation.Responses.TryGetValue("409", out var res) &&
+                            string.IsNullOrEmpty(res.Description))
                             res.Description = "Conflict";
                 };
             };
         });
-    builder.Services.AddWfTickerQ(
-        builder, new CronJobRequest(nameof(DeleteUserJob), "0 0 0 * * *", SkipAfter: TimeSpan.FromHours(23)), new CronJobRequest(nameof(DeleteTodoListJob), "0 0 0 * * *", TimeSpan.FromHours(23)));
-    builder.Services.AddMediator(opts =>
-    {
-        opts.PipelineBehaviors =
-        [
-            typeof(MessageLoggingBehaviour<,>)
-        ];
-        opts.ServiceLifetime = ServiceLifetime.Scoped;
-    });
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<DatabaseExceptionHandler>();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     var app = builder.Build();
     await app.MigrateAsync();
-    
+    app.UseSerilogRequestLogging();
     app.UseExceptionHandler();
     app.UseForwardedHeaders();
     app.UseHsts();
@@ -115,15 +92,7 @@ try
             options.WithOpenApiRoutePattern("/swagger/{documentName}/swagger.json");
         });
     }
-    app.MapWfHealthChecks();
-    SignOutEndpoints.AddRoutes(app);
-    app.UseTickerQ();
-    await using var serviceScope = app.Services.CreateAsyncScope();
-    var sender = serviceScope.ServiceProvider.GetRequiredService<ISender>();
-    await sender.Send(new AddRolesCommand(InitialUserRoles.Roles));
-    await sender.Send(new AddPermissionsCommand([
-        new PermissionRequest(CorePermissions.CanCheckBackgroundJobDashboard, InitialUserRoles.Admin)
-    ]));
+
     await app.RunAsync();
 }
 catch (Exception ex)

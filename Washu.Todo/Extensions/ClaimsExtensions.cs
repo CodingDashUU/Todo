@@ -1,14 +1,17 @@
 namespace Washu.Todo.Extensions;
 
-using Identity.Users;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
+using Users;
 
 public static class ClaimsExtensions
 {
+    private const string SecurityStamp = "SecurityStamp";
+
     extension(ClaimsPrincipal claimsPrincipal)
     {
-        public Guid? UserId {
+        public Guid? UserId
+        {
             get
             {
                 if (claimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier) is not { } userId
@@ -16,21 +19,24 @@ public static class ClaimsExtensions
                 return userGuid;
             }
         }
-        public Guid? SecurityStamp {
+
+        public Guid? SecurityStamp
+        {
             get
             {
-                if (claimsPrincipal.FindFirstValue("SecurityStamp") is not { } securityStamp
+                if (claimsPrincipal.FindFirstValue(SecurityStamp) is not { } securityStamp
                     || !Guid.TryParse(securityStamp, out var securityStampGuid)) return null;
                 return securityStampGuid;
             }
         }
+
         public static ClaimsPrincipal Create(ApplicationUser user)
         {
             var identity = new ClaimsIdentity(IdentityConstants.ApplicationScheme);
 
             identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
             identity.AddClaim(new Claim(
-                "SecurityStamp", 
+                SecurityStamp,
                 user.SecurityStamp.ToString()));
             return new ClaimsPrincipal(identity);
         }
