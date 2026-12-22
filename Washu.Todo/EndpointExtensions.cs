@@ -7,6 +7,7 @@ public static class EndpointExtensions
 {
     extension<T, TResult>(Endpoint<T, TResult> endpoint) where T : notnull
     {
+        public PathString Path => endpoint.HttpContext.Request.Path;
         public NotFound<ApiProblemDetails> EntityNotFound(string entityName) => TypedResults.NotFound(
             new ApiProblemDetails
             {

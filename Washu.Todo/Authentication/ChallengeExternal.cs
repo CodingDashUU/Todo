@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.WebUtilities;
 
-public sealed record ChallengeExternalRequest(bool PersistSession = false);
+public readonly record struct ChallengeExternalRequest(bool PersistSession = false);
 
 public sealed class ChallengeExternalEndpoint : Endpoint<ChallengeExternalRequest, ChallengeHttpResult>
 {
@@ -20,7 +20,7 @@ public sealed class ChallengeExternalEndpoint : Endpoint<ChallengeExternalReques
         CancellationToken ct)
     {
         var callbackUrl = QueryHelpers.AddQueryString(
-            IdentityRoutes.GoogleExternalCallback,
+            "/api/auth/google/callback",
             new Dictionary<string, string?> { ["Persist"] = req.PersistSession.ToString() });
         var properties = new AuthenticationProperties
         {

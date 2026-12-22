@@ -13,38 +13,24 @@ public sealed class DatabaseExceptionHandler(
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
         CancellationToken cancellationToken)
     {
-        switch (exception)
+        if (exception is not DbUpdateConcurrencyException ex) return false;
+        
+        logger.LogWarning(
+            ex,
+            "Concurrency conflict for User {UserId} on {Method} {Route}",
+            httpContext.User.UserId!.Value,
+            httpContext.Request.Method,
+            httpContext.Request.Path.Value
+        );
+        httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
+        await httpContext.Response.WriteAsJsonAsync(new ApiProblemDetails
         {
-            case DbUpdateException
-            {
-                InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pgEx
-            }:
-                logger.LogWarning(
-                    pgEx,
-                    "Unique constraint violation on {Method} {Route} ({Constraint})",
-                    httpContext.Request.Method,
-                    httpContext.Request.Path.Value,
-                    pgEx.ConstraintName);
-                httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
-                await httpContext.Response.WriteAsJsonAsync(
-                    new ProblemDetails { Detail = "This value is already being used. Try another one" },
-                    cancellationToken);
-                return true;
-            case DbUpdateConcurrencyException ex:
-                logger.LogWarning(
-                    ex,
-                    "Concurrency conflict for User {UserId} on {Method} {Route}",
-                    httpContext.User.UserId!,
-                    httpContext.Request.Method,
-                    httpContext.Request.Path.Value
-                );
-                httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
-                await httpContext.Response.WriteAsJsonAsync(TypedResults.ConcurrencyConflict(
-                    "record"
-                    , httpContext.Request.Path).Value!, cancellationToken);
-                return true;
-        }
+            Title = "A conflict has occurred",
+            Detail = "This resource has already been modified or deleted. Please try again or refresh",
+            Status = 409,
+            Instance = httpContext.Request.Path
+        }, cancellationToken);
+        return true;
 
-        return false;
     }
 }

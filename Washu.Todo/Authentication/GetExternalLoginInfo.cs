@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 
-public sealed record GetExternalInfoCommand : ICommand<ExternalLoginInfo?>;
+public readonly record struct GetExternalInfoCommand : ICommand<ExternalLoginInfo?>;
 
 public sealed class GetExternalLoginInfoHandler(
     IHttpContextAccessor httpContextAccessor,

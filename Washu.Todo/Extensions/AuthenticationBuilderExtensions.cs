@@ -1,7 +1,11 @@
 namespace Washu.Todo.Extensions;
 
+using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Persistence;
+using Users;
 
 public static class AuthenticationBuilderExtensions
 {
@@ -32,7 +36,7 @@ public static class AuthenticationBuilderExtensions
             {
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SameSite = SameSiteMode.None;
                 options.ExpireTimeSpan = TimeSpan.FromDays(14);
                 options.SlidingExpiration = true;
                 options.Cookie.Name = ".Washu.Application";
@@ -46,11 +50,17 @@ public static class AuthenticationBuilderExtensions
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
-                options.Events.OnValidatePrincipal = context =>
+                options.Events.OnValidatePrincipal = async context =>
                 {
                     var principal = context.Principal;
-                    if (principal is not { UserId: not null, SecurityStamp: not null }) context.RejectPrincipal();
-                    return Task.CompletedTask;
+                    if (principal is not { UserId: { } userId, SecurityStamp: { } securityStamp })
+                    {
+                        context.RejectPrincipal();
+                        return;
+                    }
+
+                    var user = await new FindUserByIdCommand(userId).ExecuteAsync();
+                    if (user?.SecurityStamp != securityStamp) context.RejectPrincipal();
                 };
             });
 
@@ -70,7 +80,7 @@ public static class AuthenticationBuilderExtensions
                 var logger = context.HttpContext.RequestServices
                     .GetRequiredService<ILogger>();
                 logger.LogWarning(context.Failure,
-                    "An error occured while signing in remotely the user with connection ID {ConnectionId}",
+                    "An error occurred while signing in remotely the user with connection ID {ConnectionId}",
                     context.HttpContext.Connection.Id);
                 context.HttpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
                 await context.HttpContext.Response.WriteAsJsonAsync(

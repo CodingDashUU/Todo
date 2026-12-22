@@ -5,18 +5,18 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using System.Security.Claims;
 using Users;
 
-public sealed record ExternalCallbackRequest(bool PersistSession = false);
+public readonly record struct ExternalCallbackRequest(bool PersistSession = false);
 
 public sealed class ExternalCallbackEndpoint : Endpoint<ExternalCallbackRequest,
-    Results<UnauthorizedHttpResult, BadRequest<ApiProblemDetails>, Ok<ApplicationUserInfo>>>
+    Results<UnauthorizedHttpResult, BadRequest<ApiProblemDetails>, RedirectHttpResult>>
 {
     public override void Configure()
     {
-        Get(IdentityRoutes.GoogleExternalCallback);
+        Get("/api/auth/google/callback");
         AllowAnonymous();
     }
 
-    public override async Task<Results<UnauthorizedHttpResult, BadRequest<ApiProblemDetails>, Ok<ApplicationUserInfo>>>
+    public override async Task<Results<UnauthorizedHttpResult, BadRequest<ApiProblemDetails>, RedirectHttpResult>>
         ExecuteAsync(ExternalCallbackRequest req, CancellationToken ct)
     {
         var info = await new GetExternalInfoCommand().ExecuteAsync(ct);
@@ -32,11 +32,11 @@ public sealed class ExternalCallbackEndpoint : Endpoint<ExternalCallbackRequest,
         if (existingUser is not null)
         {
             await new SignInCommand(existingUser, req.PersistSession, info.LoginProvider).ExecuteAsync(ct);
-            return TypedResults.Ok(new ApplicationUserInfo(existingUser));
+            return TypedResults.Redirect("http://localhost:3000");
         }
 
         var user = await new CreateUserCommand(email, info.ProviderKey).ExecuteAsync(ct);
         await new SignInCommand(user, req.PersistSession).ExecuteAsync(ct);
-        return TypedResults.Ok(new ApplicationUserInfo(user));
+        return TypedResults.Redirect("http://localhost:3000");
     }
 }

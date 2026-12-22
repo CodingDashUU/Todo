@@ -22,12 +22,22 @@ try
     builder.Host.UseWfLogging();
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddWfRateLimiting();
-    builder.Services.AddWfDbContextFactory(builder.Configuration);
+    builder.Services.AddWfDbContext(builder.Configuration);
     builder.Services
         .AddDefaultAuthentication()
         .AddWfExternalCookie()
         .AddWfApplicationCookie()
         .AddWfGoogle(builder.Configuration);
+    builder.Services.AddCors(options =>
+    {
+        options.AddDefaultPolicy(policy =>
+        {
+            policy.WithOrigins("http://localhost:3000")
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        });
+    });
     builder.Services.AddAuthorization();
     builder.Services
         .AddFastEndpoints()
@@ -50,12 +60,21 @@ try
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     var app = builder.Build();
     await app.MigrateAsync();
-    app.UseSerilogRequestLogging();
     app.UseExceptionHandler();
     app.UseForwardedHeaders();
     app.UseHsts();
     app.UseHttpsRedirection();
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwaggerGen();
+        app.MapScalarApiReference(options =>
+        {
+            options.WithOpenApiRoutePattern("/swagger/{documentName}/swagger.json");
+        });
+    }
     app.UseRateLimiter();
+    app.UseSerilogRequestLogging();
+    app.UseCors();
     app.UseAuthentication();
     app.UseAuthorization();
     app.UseFastEndpoints(c =>
@@ -65,7 +84,7 @@ try
         {
             return new ApiValidationProblemDetails
             {
-                Title = "One or more failures have occured",
+                Title = "One or more failures have occurred",
                 Instance = ctx.Request.Path,
                 Status = statusCode,
                 Errors = failures
@@ -84,15 +103,6 @@ try
                 .Produces<ApiProblemDetails>(500));
         };
     });
-    if (app.Environment.IsDevelopment())
-    {
-        app.UseSwaggerGen();
-        app.MapScalarApiReference(options =>
-        {
-            options.WithOpenApiRoutePattern("/swagger/{documentName}/swagger.json");
-        });
-    }
-
     await app.RunAsync();
 }
 catch (Exception ex)

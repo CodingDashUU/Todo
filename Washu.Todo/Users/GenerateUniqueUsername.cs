@@ -1,47 +1,27 @@
 namespace Washu.Todo.Users;
 
+using Extensions;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using Persistence;
+using System.Text;
 
-public sealed record GenerateUniqueUsernameCommand(string Email) : ICommand<string>;
+public sealed record GenerateUniqueUsernameCommand: ICommand<(string Username, string DisplayName)>;
 
-public sealed class GenerateUniqueUsernameHandler(IDbContextFactory<ApplicationDbContext> factory)
-    : ICommandHandler<GenerateUniqueUsernameCommand, string>
+public sealed class GenerateUniqueUsernameHandler(ApplicationDbContext dbContext)
+    : ICommandHandler<GenerateUniqueUsernameCommand, (string Username, string DisplayName)>
 {
-    public async Task<string> ExecuteAsync(GenerateUniqueUsernameCommand command, CancellationToken cancellationToken)
+    public async Task<(string Username, string DisplayName)> ExecuteAsync(GenerateUniqueUsernameCommand command, CancellationToken cancellationToken)
     {
-        await using var dbContext = await factory.CreateDbContextAsync(cancellationToken);
-        var email = command.Email;
-        var atIndex = email.IndexOf('@');
-        var localPart = email.AsSpan(0, atIndex < 0 ? email.Length : atIndex);
-
-        var validCount = 0;
-        foreach (var ch in localPart)
-            if (UsernameRules.ValidCharacters.Contains(ch))
-                validCount++;
-
-        var clean = string.Create(validCount, localPart.ToString(), static (dest, src) =>
-        {
-            var i = 0;
-            foreach (var ch in src)
-                if (UsernameRules.ValidCharacters.Contains(ch))
-                    dest[i++] = ch;
-        });
-        clean = clean.TrimStart('_', '-');
-
-        if (string.IsNullOrEmpty(clean) || !char.IsAsciiLetter(clean[0])) clean = $"u_{clean}".TrimEnd('_', '-');
-
-        if (clean.Length < UsernameRules.MinUsernameLength)
-            clean = $"{clean}_{Random.Shared.Next(100, 999)}";
-
-        const int maxBaseLength = UsernameRules.MaxUsernameLength - 5;
-        if (clean.Length > maxBaseLength) clean = clean[..maxBaseLength];
-
-        var candidate = clean;
-        while (await dbContext.Users.AnyAsync(u => u.Username == candidate, cancellationToken))
-            candidate = $"{clean}_{Random.Shared.Next(100, 9999)}";
-
-        return candidate;
+        var adjective = EnglishWords.Adjectives.GetRandomItem();
+        var noun = EnglishWords.Nouns.GetRandomItem();
+        var name = $"{adjective}_{noun}";
+        var username = name;
+        while (await dbContext.Users.AnyAsync(u => u.Username == username, cancellationToken))
+            username = $"{name}_{Random.Shared.Next(100, 9999)}";
+        var capitalizedAdjective = char.ToUpperInvariant(adjective[0]) + adjective[1..];
+        var capitalizedNoun = char.ToUpperInvariant(noun[0]) + noun[1..];
+        var displayName = $"{capitalizedAdjective} {capitalizedNoun}";
+        return (username, displayName);
     }
 }

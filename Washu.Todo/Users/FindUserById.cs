@@ -7,14 +7,11 @@ using Persistence;
 public sealed record FindUserByIdCommand(Guid UserId) : ICommand<ApplicationUser?>;
 
 public sealed class FindUserByIdHandler(
-    IDbContextFactory<ApplicationDbContext> factory
+    ApplicationDbContext dbContext
 ) : ICommandHandler<FindUserByIdCommand, ApplicationUser?>
 {
     public async Task<ApplicationUser?> ExecuteAsync(
         FindUserByIdCommand command,
-        CancellationToken ct = default)
-    {
-        await using var dbContext = await factory.CreateDbContextAsync(ct);
-        return await dbContext.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == command.UserId, ct);
-    }
+        CancellationToken ct = default) =>
+        await dbContext.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == command.UserId, ct);
 }

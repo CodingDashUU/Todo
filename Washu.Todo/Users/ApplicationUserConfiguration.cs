@@ -20,7 +20,9 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
         entity.ToTable(t =>
         {
             t.HasMaxLengthCheckConstraint(p => p.Username, 128);
-            t.HasAllowedCharactersCheckConstraint(p => p.Username, UsernameRules.ValidCharacters + "~");
+            t.HasMaxLengthCheckConstraint(p => p.DisplayName, 50);
+            t.HasAllowedCharactersCheckConstraint(p => p.DisplayName, $"{CharacterSet.Letters} ");
+            t.HasAllowedCharactersCheckConstraint(p => p.Username, $"{CharacterSet.Alphanumeric}_-");
             t.HasAllowedFirstCharacterCheckConstraint(p => p.Username, CharacterSet.Letters);
             t.HasMaxLengthCheckConstraint(p => p.Email, 255);
             t.HasEmailCheckConstraint(p => p.Email);

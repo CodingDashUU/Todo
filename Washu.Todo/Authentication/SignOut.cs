@@ -10,16 +10,14 @@ using Persistence;
 
 public sealed record SignOutRequest(bool AllSessions = false);
 
-public class SignOutEndpoint(IDbContextFactory<ApplicationDbContext> dbContextFactory) : Endpoint<SignOutRequest, Ok>
+public class SignOutEndpoint(ApplicationDbContext dbContext) : Endpoint<SignOutRequest, SignOutHttpResult>
 {
     public override void Configure() => Get("/api/auth/sign-out");
 
-    public override async Task<Ok> ExecuteAsync(SignOutRequest req, CancellationToken ct)
+    public override async Task<SignOutHttpResult> ExecuteAsync(SignOutRequest req, CancellationToken ct)
     {
-        var userId = HttpContext.User.UserId!.Value;
+        var userId = User.UserId!.Value;
         if (req.AllSessions)
-        {
-            await using var dbContext = await dbContextFactory.CreateDbContextAsync(ct);
             await dbContext.Users
                 .Where(u => u.Id == userId)
                 .ExecuteUpdateAsync(s =>
@@ -28,9 +26,6 @@ public class SignOutEndpoint(IDbContextFactory<ApplicationDbContext> dbContextFa
                     },
                     ct
                 );
-        }
-
-        await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
-        return TypedResults.Ok();
+        return TypedResults.SignOut(authenticationSchemes: [IdentityConstants.ApplicationScheme]);
     }
 }

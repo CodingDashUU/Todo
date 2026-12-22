@@ -13,16 +13,11 @@ public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddWfDbContextFactory(ConfigurationManager configuration,
-            params HashSet<IInterceptor> interceptors)
+        public IServiceCollection AddWfDbContext(ConfigurationManager configuration)
         {
             var connectionString = configuration.GetConnectionString("DefaultConnection");
-            return services.AddDbContextFactory<ApplicationDbContext>(options =>
-            {
-                options.UseNpgsql(
-                    connectionString);
-                options.AddInterceptors([.. interceptors]);
-            });
+            return services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(
+                    connectionString));
         }
 
         public IServiceCollection AddWfRateLimiting() => services.AddRateLimiter(options =>
